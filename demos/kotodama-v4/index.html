@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>霧ノ神戸駅 · 言灵检票钳</title>
+  <link rel="stylesheet" href="styles.css?v=41" />
+</head>
+<body>
+  <div class="viewport-shell">
+    <div id="gameFrame" class="game-frame">
+      <!-- 细雨氛围层（轻量纯 CSS） -->
+      <div class="rain-layer" aria-hidden="true"></div>
+
+      <!-- 顶部极简器物 HUD：左 5 枚黄铜像素图标 / 中 目标珐琅条 / 右 5 幕印章切换 -->
+      <header class="hud-top">
+        <div class="tool-icons">
+          <button id="undoBtn" class="icon-btn" type="button" disabled title="撤回上一步 (Z)" aria-label="撤回">
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M6 3H4v2H2v2h2v2h2V7h5v3H6v2h7V5H6V3z"/></svg>
+          </button>
+          <button id="resetBtn" class="icon-btn" type="button" title="重置本幕 (R)" aria-label="重置">
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M5 3h6v2H5v6h6V9h2v4H3V3h2zm6 0h2v4h-4V5h2V3z"/></svg>
+          </button>
+          <button id="hintBtn" class="icon-btn" type="button" title="灵感提示（按需两级，默认不剧透）" aria-label="灵感">
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M6 2h4v2h2v4h-2v2H6V8H4V4h2V2zm0 9h4v2H6v-2zm1 3h2v1H7v-1z"/></svg>
+          </button>
+          <button id="modeToggleBtn" class="icon-btn" type="button" title="切换汉字微标 / 纯假名浓雾" aria-label="模式">
+            <span class="icon-glyph">灯</span>
+          </button>
+          <button id="muteBtn" class="icon-btn" type="button" title="开关音声" aria-label="音声">
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M2 6h3l4-3v10L5 10H2V6zm9 0h2v4h-2V6zm3-2h1v8h-1V4z"/></svg>
+          </button>
+        </div>
+
+        <div class="goal-strip">
+          <span class="goal-seal">目标</span>
+          <div id="goalChecklist" class="goal-checklist"></div>
+        </div>
+
+        <div class="act-cluster">
+          <div class="act-tabs" role="tablist" aria-label="幕次">
+            <button class="act-tab active" data-act="1" type="button">壱<span class="clear-dot"></span></button>
+            <button class="act-tab" data-act="2" type="button">弐<span class="clear-dot"></span></button>
+            <button class="act-tab" data-act="3" type="button">参<span class="clear-dot"></span></button>
+            <button class="act-tab" data-act="4" type="button">肆<span class="clear-dot"></span></button>
+            <button class="act-tab" data-act="5" type="button">伍<span class="clear-dot"></span></button>
+          </div>
+          <div class="meta-readout">
+            <span id="eggCounter" class="egg-counter">✦ 0/18</span>
+            <span id="stepCount" class="step-count">0步</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 中央 16:9 雨夜神户站主舞台：3 列「铁道珐琅规则牌 → 像素因果线 → PC-98 像素立绘窗」 -->
+      <main id="stageBoard" class="stage-board">
+        <div id="stageGrid" class="stage-grid"></div>
+        <!-- 舞台专属暗夜油灯层（保留雨夜剪影，鼠标即提灯，聚焦时压暗并显影全句中文） -->
+        <div id="lanternOverlay" class="lantern-overlay" aria-hidden="true"></div>
+        <!-- 画面内悬浮怪谈异变浮条（穿透暗雾，不遮挡点击） -->
+        <div id="stageBanner" class="stage-banner" aria-live="polite">
+          <span id="bannerTag" class="banner-tag"></span>
+          <span id="feedbackText"></span>
+        </div>
+      </main>
+
+      <!-- 底部前景器物：第一视角木质黄铜检票台（直接与 16:9 底图桌面与铜油灯契合！） -->
+      <footer class="diegetic-desk">
+        <!-- 左置黄铜油灯交互热区（点桌角实画油灯或按 Space 均可聚焦破译！） -->
+        <div class="lantern-hotspot-wrap">
+          <button id="lanternBtn" class="lantern-plaque-btn" type="button" title="点击或按住 Space 聚焦破译全句中文">
+            <span class="lamp-dot"></span>
+            <span id="lanternBtnLabel">SPACE 聚光破译</span>
+          </button>
+        </div>
+
+        <!-- 中央木质黄铜台面：渐进式双票夹（第 1 幕简洁指引，第 2-5 幕嵌于桌面的双黄铜票夹） -->
+        <div class="desk-center-tray">
+          <div id="pocketCenter" class="pocket-center">
+            <div class="clip-bay">
+              <div class="clip-brass-tab"></div>
+              <div class="word-slot" data-slot-id="pocket_0" data-accept="ANY"></div>
+            </div>
+            <div class="clip-bay">
+              <div class="clip-brass-tab"></div>
+              <div class="word-slot" data-slot-id="pocket_1" data-accept="ANY"></div>
+            </div>
+          </div>
+          <div id="act1Tip" class="act1-desk-plaque">
+            点带 <strong>✂</strong> 词牌剪下 → 再点同形槽互换（右键或按住 Space 照出中文）
+          </div>
+        </div>
+
+        <!-- 右侧台面：检票钳持词槽 -->
+        <div class="desk-right-tray">
+          <div id="heldIndicator" class="held-tray">
+            <span class="held-label">钳口持词</span>
+            <span id="heldValue" class="held-value">空 · 点词牌剪下</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 跟随指针的像素检票钳 + 剪下词牌 -->
+  <div id="cursorChip" class="cursor-chip"></div>
+
+  <!-- 过关结算印章浮层（附带《大家的日语》检票词录） -->
+  <div id="clearOverlay" class="clear-overlay" role="dialog" aria-modal="true">
+    <div class="clear-box">
+      <div id="clearBadge" class="clear-badge">壱</div>
+      <h2 id="clearTitle">破局</h2>
+      <p id="clearReason"></p>
+      <div class="vocab-review-wrap">
+        <div class="vocab-review-title">检票词录 · 点击听读音</div>
+        <div id="vocabReviewList" class="vocab-review-list"></div>
+      </div>
+      <div class="clear-actions">
+        <button id="replayActBtn" class="px-btn" type="button">留在本幕试其他彩蛋</button>
+        <button id="nextActBtn" class="px-btn-primary" type="button">进入下一幕 →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js?v=40"></script>
+  <script src="engine.js?v=40"></script>
+  <script src="app.js?v=40"></script>
+</body>
+</html>

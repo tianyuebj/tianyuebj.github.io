@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>IPTV 适老版（长辈模式）· 产品交互原型 v1.0</title>
+<style>
+:root {
+  --bg-deep: #0D1722;
+  --bg-mid: #132232;
+  --card: #1A2D42;
+  --card-hi: #223A54;
+  --focus: #FFA629;
+  --focus-glow: rgba(255, 166, 41, 0.34);
+  --jade: #1F9D6E;
+  --jade-soft: rgba(31, 157, 110, 0.22);
+  --coral: #E65245;
+  --gold-text: #FFE18D;
+  --ink: #FFFFFF;
+  --sub: #C8D9E8;
+  --muted: #8FA9C0;
+  --line: rgba(255, 255, 255, 0.16);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+html, body { height: 100%; background: #091119; color: var(--ink); overflow: hidden; }
+
+#shell { display: flex; height: 100vh; }
+#nav { width: 290px; min-width: 290px; background: #101C29; border-right: 1px solid var(--line); padding: 20px 16px; overflow-y: auto; }
+#nav h1 { font-size: 17px; color: #fff; margin-bottom: 4px; }
+#nav .sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+#nav .group { font-size: 12px; color: var(--gold-text); margin: 16px 0 8px; letter-spacing: 0.5px; }
+#nav a { display: block; padding: 10px 12px; border-radius: 10px; color: var(--sub); text-decoration: none; font-size: 13.5px; margin-bottom: 4px; cursor: pointer; }
+#nav a:hover { background: #1A2D42; color: #fff; }
+#nav a.on { background: #1F6F9F; color: #fff; font-weight: 700; }
+
+#stage { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.viewport { position: relative; width: 1920px; height: 1080px; transform-origin: center center; }
+
+.screen { display: none; width: 1920px; height: 1080px; position: relative; overflow: hidden;
+  background: radial-gradient(circle at 82% 16%, #1D3550 0%, #101D2B 48%, #0B141E 100%);
+}
+.screen.active { display: block; }
+
+body.shot { overflow: visible; background: #0B141E; }
+body.shot #nav { display: none; }
+body.shot #stage { display: block; width: 1920px; height: 1080px; }
+body.shot .viewport { transform: none !important; }
+
+/* Common Elder TV Top Bar (10-Foot AAA Contrast) */
+.topbar {
+  height: 112px; padding: 0 64px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 2px solid rgba(255,255,255,0.12); background: rgba(9, 17, 25, 0.55);
+}
+.topbar-left { display: flex; align-items: center; gap: 24px; }
+.mode-badge {
+  background: var(--focus); color: #1A1200; font-size: 32px; font-weight: 800;
+  padding: 10px 28px; border-radius: 16px; letter-spacing: 1px;
+}
+.nav-tabs { display: flex; gap: 14px; margin-left: 14px; }
+.nav-tab {
+  font-size: 34px; font-weight: 700; color: var(--sub); padding: 10px 28px; border-radius: 16px;
+}
+.nav-tab.on { background: rgba(255,255,255,0.16); color: #fff; border: 2px solid rgba(255,255,255,0.38); }
+.topbar-right { display: flex; align-items: center; gap: 26px; }
+.switch-std {
+  font-size: 28px; font-weight: 700; color: #E2EEF8; background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.28); padding: 10px 24px; border-radius: 14px;
+}
+.clock { font-size: 38px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+
+/* Bottom Remote Guide Bar (Always Clear, Never Crowded) */
+.footbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 84px; padding: 0 64px;
+  background: rgba(8, 15, 22, 0.9); border-top: 2px solid rgba(255,255,255,0.14);
+  display: flex; align-items: center; justify-content: space-between; font-size: 28px; color: var(--sub);
+}
+.foot-keys { display: flex; gap: 40px; align-items: center; }
+.key-cap {
+  display: inline-block; background: rgba(255,255,255,0.14); border: 2px solid rgba(255,255,255,0.34);
+  color: #fff; font-weight: 700; padding: 4px 16px; border-radius: 10px; margin-right: 10px; font-size: 26px;
+}
+.key-cap.hi { background: var(--focus); color: #1A1200; border-color: var(--focus); }
+
+/* Focus State (Single High-Visibility D-Pad Focus) */
+.focused {
+  outline: 6px solid var(--focus) !important;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 14px var(--focus-glow), 0 24px 50px rgba(0,0,0,0.55) !important;
+  position: relative; z-index: 10;
+}
+.focus-pill {
+  display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; flex: none;
+  background: var(--focus); color: #1A1200; font-size: 28px; font-weight: 800;
+  padding: 10px 26px; border-radius: 40px;
+}
+
+/* ==================== SCREEN 1: 接着看超大字续播 ==================== */
+.s1-body { padding: 42px 64px 104px; display: flex; flex-direction: column; gap: 34px; height: calc(1080px - 112px); }
+.s1-top { display: grid; grid-template-columns: 1.55fr 1fr; gap: 36px; height: 470px; }
+.resume-card {
+  background: linear-gradient(125deg, #243C58 0%, #192B40 60%, #132234 100%);
+  border: 2px solid rgba(255,255,255,0.22); border-radius: 28px; padding: 40px 44px;
+  display: flex; gap: 36px; align-items: center;
+}
+.resume-poster {
+  width: 340px; height: 390px; border-radius: 20px; flex: none; overflow: hidden;
+  background: linear-gradient(155deg, #9E542B 0%, #5B2E1A 52%, #2B1812 100%);
+  border: 2px solid rgba(255,225,141,0.35); position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 26px;
+}
+.resume-poster .badge-free {
+  position: absolute; top: 18px; left: 18px; background: var(--jade); color: #fff;
+  font-size: 24px; font-weight: 800; padding: 6px 18px; border-radius: 10px;
+}
+.resume-poster .p-title { font-size: 46px; font-weight: 900; color: #FFF3D1; line-height: 1.15; }
+.resume-poster .p-sub { font-size: 24px; color: #F5CFA0; margin-top: 8px; }
+.resume-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+.resume-kicker {
+  display: inline-block; align-self: flex-start; background: rgba(255,166,41,0.2); color: var(--gold-text);
+  border: 2px solid rgba(255,166,41,0.5); font-size: 28px; font-weight: 800; padding: 8px 22px; border-radius: 14px;
+}
+.resume-title { font-size: 56px; font-weight: 800; color: #fff; line-height: 1.18; margin-top: 14px; }
+.resume-meta { font-size: 32px; color: var(--sub); margin-top: 14px; line-height: 1.45; }
+.prog-wrap { margin-top: 20px; }
+.prog-bar { height: 16px; border-radius: 10px; background: rgba(255,255,255,0.18); overflow: hidden; }
+.prog-bar i { display: block; width: 62%; height: 100%; background: var(--focus); border-radius: 10px; }
+.prog-txt { font-size: 26px; color: var(--gold-text); margin-top: 10px; font-weight: 700; }
+
+.side-col { display: flex; flex-direction: column; gap: 26px; }
+.quick-live {
+  flex: 1; background: linear-gradient(135deg, #1E4468 0%, #152D46 100%);
+  border: 2px solid rgba(255,255,255,0.2); border-radius: 26px; padding: 32px 36px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.live-pill { display: inline-flex; align-items: center; gap: 12px; font-size: 28px; font-weight: 700; color: #FFACA5; }
+.live-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--coral); }
+.quick-title { font-size: 44px; font-weight: 800; color: #fff; }
+.quick-sub { font-size: 28px; color: var(--sub); }
+
+.call-card {
+  height: 168px; background: linear-gradient(135deg, #1A4B40 0%, #13362F 100%);
+  border: 2px solid rgba(111, 224, 165, 0.35); border-radius: 26px; padding: 26px 36px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.call-card .left { display: flex; align-items: center; gap: 24px; }
+.call-icon { width: 84px; height: 84px; border-radius: 22px; background: var(--jade); display: flex; align-items: center; justify-content: center; font-size: 44px; }
+.call-card h3 { font-size: 38px; font-weight: 800; }
+.call-card p { font-size: 25px; color: #BFE8D7; margin-top: 6px; }
+
+.s1-bottom-title { font-size: 34px; font-weight: 800; color: var(--gold-text); }
+.hist-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; flex: 1; }
+.hist-card {
+  background: var(--card); border: 2px solid var(--line); border-radius: 24px; padding: 26px 32px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.hist-tag { font-size: 24px; color: #9FD4FF; font-weight: 700; }
+.hist-name { font-size: 38px; font-weight: 800; color: #fff; margin-top: 8px; }
+.hist-ep { font-size: 28px; color: var(--sub); margin-top: 8px; }
+
+/* ==================== SCREEN 2: 常看频道置顶与数字键换台 ==================== */
+.s2-body { padding: 26px 64px 104px; display: grid; grid-template-columns: 1.75fr 0.72fr; gap: 36px; height: calc(1080px - 112px); }
+.ch-section { display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+.sec-head { display: flex; align-items: center; justify-content: space-between; }
+.sec-head h2 { font-size: 40px; font-weight: 800; color: #fff; }
+.sec-head span { font-size: 26px; color: var(--gold-text); font-weight: 700; }
+.ch-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: 20px; flex: 1; min-height: 0; }
+.ch-card {
+  background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 20px 28px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.ch-top { display: flex; align-items: center; justify-content: space-between; }
+.ch-num {
+  font-size: 40px; font-weight: 900; color: var(--gold-text); background: rgba(255,166,41,0.16);
+  padding: 4px 20px; border-radius: 12px; letter-spacing: 2px;
+}
+.ch-card.focused .ch-num { background: var(--focus); color: #1A1200; }
+.ch-badge { font-size: 22px; color: #9FD4FF; background: rgba(159,212,255,0.14); padding: 5px 14px; border-radius: 10px; font-weight: 700; }
+.ch-name { font-size: 38px; font-weight: 800; color: #fff; margin-top: 6px; }
+.ch-now { font-size: 25px; color: var(--sub); margin-top: 4px; display: flex; align-items: center; gap: 10px; }
+
+.keypad-panel {
+  background: linear-gradient(170deg, #1A2F45 0%, #111F2E 100%);
+  border: 2px solid rgba(255,255,255,0.2); border-radius: 26px; padding: 28px 30px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.kp-title { font-size: 36px; font-weight: 800; color: var(--gold-text); line-height: 1.25; }
+.kp-desc { font-size: 24px; color: var(--sub); line-height: 1.5; margin-top: 10px; }
+.kp-display {
+  background: #0A131D; border: 3px solid var(--focus); border-radius: 16px; padding: 14px 20px;
+  text-align: center; margin: 16px 0;
+}
+.kp-display .digits { font-size: 56px; font-weight: 900; color: var(--focus); letter-spacing: 12px; }
+.kp-display .hint { font-size: 22px; color: var(--sub); margin-top: 4px; }
+.kp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.kp-btn {
+  background: #233B55; border: 2px solid rgba(255,255,255,0.22); border-radius: 14px;
+  height: 64px; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; color: #fff;
+}
+.kp-btn.hi { background: var(--focus); color: #1A1200; border-color: var(--focus); }
+
+/* ==================== SCREEN 3: 戏曲、老剧、养生与广场舞四大卡 ==================== */
+.s3-body { padding: 26px 64px 104px; display: flex; flex-direction: column; gap: 20px; height: calc(1080px - 112px); }
+.s3-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 26px; flex: 1; min-height: 0; }
+.theme-card {
+  border-radius: 26px; padding: 28px 36px; position: relative; overflow: hidden;
+  border: 2px solid rgba(255,255,255,0.22); display: flex; flex-direction: column; justify-content: space-between;
+}
+.tc-opera { background: linear-gradient(130deg, #78262B 0%, #48181E 65%, #2B1016 100%); }
+.tc-drama { background: linear-gradient(130deg, #1E4C73 0%, #15314C 65%, #0F2032 100%); }
+.tc-health { background: linear-gradient(130deg, #1D5E4A 0%, #143E32 65%, #0D2620 100%); }
+.tc-dance { background: linear-gradient(130deg, #7A4B1B 0%, #4F3013 65%, #2D1C0E 100%); }
+.tc-top { display: flex; align-items: center; justify-content: space-between; }
+.tc-pill {
+  font-size: 24px; font-weight: 800; padding: 6px 20px; border-radius: 12px;
+  background: rgba(0,0,0,0.34); color: var(--gold-text); border: 2px solid rgba(255,225,141,0.38);
+}
+.tc-icon { font-size: 52px; opacity: 0.92; }
+.tc-title { font-size: 48px; font-weight: 900; color: #fff; margin-top: 4px; }
+.tc-sub { font-size: 26px; color: #EAF2FA; margin-top: 8px; line-height: 1.4; }
+.tc-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 10px; }
+.tc-shows { font-size: 24px; color: #FFE6B3; font-weight: 700; }
+
+/* ==================== SCREEN 4: 焦点语音自动读屏（无障碍模式） ==================== */
+.s4-body { padding: 40px 64px 210px; display: flex; flex-direction: column; gap: 30px; height: calc(1080px - 112px); }
+.a11y-status {
+  display: inline-flex; align-items: center; gap: 14px; background: rgba(31,157,110,0.24);
+  border: 2px solid #4AE0A5; color: #C9FDE8; padding: 10px 26px; border-radius: 16px; font-size: 28px; font-weight: 800;
+}
+.s4-list { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+.s4-item {
+  background: var(--card); border: 2px solid var(--line); border-radius: 24px; padding: 28px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.s4-item.focused { background: #263E58; }
+.s4-left { display: flex; align-items: center; gap: 30px; }
+.s4-idx { font-size: 40px; font-weight: 900; color: var(--gold-text); width: 155px; white-space: nowrap; }
+.s4-item.focused .s4-idx { color: var(--focus); }
+.s4-name { font-size: 44px; font-weight: 800; color: #fff; }
+.s4-desc { font-size: 28px; color: var(--sub); margin-top: 6px; }
+.s4-right { font-size: 30px; font-weight: 800; color: var(--gold-text); }
+
+.tts-bar {
+  position: absolute; left: 64px; right: 64px; bottom: 104px;
+  background: linear-gradient(90deg, #1E3D2F 0%, #16303E 100%);
+  border: 4px solid #4AE0A5; border-radius: 26px; padding: 26px 40px;
+  display: flex; align-items: center; gap: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+}
+.tts-wave { display: flex; align-items: center; gap: 8px; height: 54px; }
+.tts-wave span { display: block; width: 10px; border-radius: 6px; background: #4AE0A5; }
+.tts-txt { flex: 1; }
+.tts-label { font-size: 24px; font-weight: 800; color: #7BF3C2; margin-bottom: 6px; }
+.tts-quote { font-size: 36px; font-weight: 800; color: #fff; }
+
+/* ==================== SCREEN 5: 屏蔽弹窗与防误触消费锁（子女代付） ==================== */
+.s5-bg-blur { padding: 42px 64px; opacity: 0.24; filter: blur(3px); }
+.modal-backdrop {
+  position: absolute; inset: 112px 0 84px 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(6, 12, 18, 0.76);
+}
+.guard-modal {
+  width: 1520px; background: #142436; border: 4px solid var(--focus); border-radius: 36px;
+  padding: 50px 58px; box-shadow: 0 36px 90px rgba(0,0,0,0.75);
+  display: grid; grid-template-columns: 1.35fr 0.78fr; gap: 48px; align-items: center;
+}
+.guard-badge {
+  display: inline-flex; align-items: center; gap: 12px; background: rgba(230,82,69,0.22);
+  border: 2px solid #FF8A80; color: #FFD1CC; font-size: 28px; font-weight: 800; padding: 10px 24px; border-radius: 14px;
+}
+.guard-title { font-size: 52px; font-weight: 900; color: #fff; margin-top: 22px; line-height: 1.25; }
+.guard-price {
+  margin-top: 22px; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.16);
+  border-radius: 20px; padding: 22px 28px; font-size: 32px; color: var(--sub); line-height: 1.6;
+}
+.guard-price b { color: var(--gold-text); font-size: 38px; }
+.guard-btns { display: flex; flex-direction: column; gap: 22px; margin-top: 32px; }
+.g-btn {
+  padding: 24px 36px; border-radius: 20px; font-size: 36px; font-weight: 800; text-align: center;
+  border: 3px solid rgba(255,255,255,0.28); background: #21374F; color: #fff;
+}
+.g-btn.safe { background: var(--jade); border-color: #6CE8B6; color: #fff; }
+.g-btn.focused { background: var(--focus); color: #1A1200; border-color: var(--focus); }
+
+.qr-box {
+  background: #FFFFFF; color: #102030; border-radius: 28px; padding: 36px 32px; text-align: center;
+}
+.qr-title { font-size: 34px; font-weight: 900; color: #0F2740; }
+.qr-sub { font-size: 24px; color: #4A6075; margin-top: 10px; line-height: 1.45; }
+.qr-svg { width: 280px; height: 280px; margin: 24px auto; display: block; }
+.qr-foot { font-size: 24px; font-weight: 800; color: #167A54; background: #E4F7EF; padding: 10px 18px; border-radius: 12px; }
+
+/* ==================== SCREEN 6: 老人一键呼叫子女 + 微信通知联动 ==================== */
+.s6-body {
+  padding: 40px 64px 104px; display: grid; grid-template-columns: 1.38fr 0.78fr; gap: 44px;
+  height: calc(1080px - 112px); align-items: stretch;
+}
+.tv-call-panel {
+  background: linear-gradient(150deg, #192E44 0%, #122131 100%);
+  border: 3px solid rgba(255,255,255,0.2); border-radius: 32px; padding: 48px 52px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.call-status-pill {
+  display: inline-flex; align-items: center; gap: 14px; align-self: flex-start;
+  background: var(--jade-soft); border: 2px solid #59E3AE; color: #C5FBE5;
+  font-size: 30px; font-weight: 800; padding: 12px 26px; border-radius: 16px;
+}
+.tv-call-title { font-size: 58px; font-weight: 900; color: #fff; line-height: 1.25; margin-top: 16px; }
+.tv-call-desc { font-size: 32px; color: var(--sub); line-height: 1.6; margin-top: 16px; }
+.tv-call-actions { display: flex; gap: 26px; margin-top: 28px; }
+.big-action {
+  flex: 1; padding: 28px 24px; border-radius: 22px; text-align: center; font-size: 34px; font-weight: 800;
+  background: #233B55; border: 2px solid rgba(255,255,255,0.26); color: #fff;
+}
+.big-action.focused { background: var(--focus); color: #1A1200; border-color: var(--focus); }
+.voice-tip-box {
+  background: rgba(255,255,255,0.08); border-radius: 20px; padding: 22px 30px;
+  font-size: 28px; color: var(--gold-text); font-weight: 700;
+}
+
+.phone-mock {
+  background: #F2F5F8; color: #162433; border-radius: 46px; border: 12px solid #2A3C50;
+  padding: 28px 28px 32px; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.6);
+}
+.ph-top { display: flex; justify-content: space-between; font-size: 24px; font-weight: 700; color: #52677C; padding-bottom: 16px; border-bottom: 2px solid #DDE5EE; }
+.ph-wx-hdr { font-size: 30px; font-weight: 800; color: #07C160; margin: 18px 0 14px; display: flex; align-items: center; gap: 10px; }
+.ph-card {
+  background: #fff; border-radius: 24px; padding: 28px; box-shadow: 0 8px 24px rgba(16,32,48,0.08);
+  border: 2px solid #E3EBF2; flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+}
+.ph-card h4 { font-size: 32px; font-weight: 900; color: #102030; }
+.ph-rows { margin: 18px 0; display: flex; flex-direction: column; gap: 14px; font-size: 25px; color: #3A4E63; line-height: 1.45; }
+.ph-rows b { color: #102030; }
+.ph-cta {
+  background: #07C160; color: #fff; font-size: 29px; font-weight: 800; text-align: center;
+  padding: 20px; border-radius: 16px; margin-bottom: 14px;
+}
+.ph-cta.sec { background: #E9F3FF; color: #155CB0; margin-bottom: 0; }
+</style>
+</head>
+<body>
+<div id="shell">
+  <aside id="nav">
+    <h1>IPTV 适老版 · 长辈模式</h1>
+    <div class="sub">1920×1080 大屏交互原型 v1.0</div>
+    <div class="group">银发高频直达</div>
+    <a class="on" data-goto="s1">01 接着看 · 超大字一键续播</a>
+    <a data-goto="s2">02 常看频道置顶与数字键换台</a>
+    <a data-goto="s3">03 戏曲 / 老剧 / 养生 / 广场舞大卡</a>
+    <div class="group">无障碍、防误触与亲情协同</div>
+    <a data-goto="s4">04 焦点语音自动读屏（无障碍）</a>
+    <a data-goto="s5">05 防误触消费锁与子女代付</a>
+    <a data-goto="s6">06 一键呼叫子女与微信联动</a>
+  </aside>
+
+  <div id="stage">
+    <div class="viewport" id="viewport">
+
+      <!-- ==================== SCREEN 1: 历史观影超大字「接着看」一键续播 ==================== -->
+      <section class="screen active" id="s1">
+        <div class="topbar">
+          <div class="topbar-left">
+            <span class="mode-badge">长辈模式</span>
+            <div class="nav-tabs">
+              <span class="nav-tab on">首页</span>
+              <span class="nav-tab">看直播</span>
+              <span class="nav-tab">戏曲老剧</span>
+              <span class="nav-tab">养生广场舞</span>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <span class="switch-std">切回标准版</span>
+            <span class="clock">19:30</span>
+          </div>
+        </div>
+
+        <div class="s1-body">
+          <div class="s1-top">
+            <div class="resume-card focused">
+              <div class="resume-poster">
+                <span class="badge-free">免费观看</span>
+                <div class="p-title">父母爱情</div>
+                <div class="p-sub">经典家庭剧 · 全44集</div>
+              </div>
+              <div class="resume-info">
+                <div>
+                  <span class="resume-kicker">上次看到这里 · 一键接着看</span>
+                  <div class="resume-title">父母爱情 第 18 集</div>
+                  <div class="resume-meta">已看到 28 分钟 · 剩余 17 分钟播完</div>
+                  <div class="prog-wrap">
+                    <div class="prog-bar"><i></i></div>
+                    <div class="prog-txt">已看 62%</div>
+                  </div>
+                </div>
+                <div>
+                  <span class="focus-pill">▶ 按【确认键】直接接着看</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-col">
+              <div class="quick-live">
+                <div class="live-pill"><span class="live-dot"></span>正在直播 · 001 频道</div>
+                <div class="quick-title">CCTV-1 综合</div>
+                <div class="quick-sub">当前节目：新闻联播（按确认进全屏）</div>
+              </div>
+              <div class="call-card">
+                <div class="left">
+                  <div class="call-icon">📞</div>
+                  <div>
+                    <h3>呼叫子女帮忙</h3>
+                    <p>通知女儿（小雅）微信</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s1-bottom-title">最近看过的节目（按左右键选择）</div>
+          <div class="hist-row">
+            <div class="hist-card">
+              <div class="hist-tag">戏曲名家 · 免费</div>
+              <div class="hist-name">京剧《穆桂英挂帅》</div>
+              <div class="hist-ep">上次看到 第 2 场 16 分钟</div>
+            </div>
+            <div class="hist-card">
+              <div class="hist-tag">经典老剧 · 免费</div>
+              <div class="hist-name">亮剑（高清修复版）</div>
+              <div class="hist-ep">上次看到 第 11 集 34 分钟</div>
+            </div>
+            <div class="hist-card">
+              <div class="hist-tag">晨练养生 · 免费</div>
+              <div class="hist-name">国家体育总局八段锦</div>
+              <div class="hist-ep">上次看到 完整口令跟练版</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <div class="foot-keys">
+            <span><span class="key-cap">上下左右</span>选节目</span>
+            <span><span class="key-cap hi">确认</span>直接播放</span>
+            <span><span class="key-cap">返回</span>回到直播</span>
+          </div>
+          <span>免广告打扰 · 免费内容优先展示</span>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: 常看频道置顶与数字键换台 ==================== -->
+      <section class="screen" id="s2">
+        <div class="topbar">
+          <div class="topbar-left">
+            <span class="mode-badge">长辈模式</span>
+            <div class="nav-tabs">
+              <span class="nav-tab">首页</span>
+              <span class="nav-tab on">看直播</span>
+              <span class="nav-tab">戏曲老剧</span>
+              <span class="nav-tab">养生广场舞</span>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <span class="switch-std">切回标准版</span>
+            <span class="clock">19:32</span>
+          </div>
+        </div>
+
+        <div class="s2-body">
+          <div class="ch-section">
+            <div class="sec-head">
+              <h2>常看频道（已为您置顶）</h2>
+              <span>支持数字键直接换台</span>
+            </div>
+            <div class="ch-grid">
+              <div class="ch-card focused">
+                <div class="ch-top">
+                  <span class="ch-num">001</span>
+                  <span class="ch-badge">最常看 · 置顶</span>
+                </div>
+                <div>
+                  <div class="ch-name">CCTV-1 综合</div>
+                  <div class="ch-now"><span class="live-dot"></span>正在播：新闻联播</div>
+                </div>
+              </div>
+
+              <div class="ch-card">
+                <div class="ch-top">
+                  <span class="ch-num">011</span>
+                  <span class="ch-badge">子女代置顶</span>
+                </div>
+                <div>
+                  <div class="ch-name">CCTV-11 戏曲</div>
+                  <div class="ch-now"><span class="live-dot"></span>正在播：九州大戏台</div>
+                </div>
+              </div>
+
+              <div class="ch-card">
+                <div class="ch-top">
+                  <span class="ch-num">008</span>
+                  <span class="ch-badge">常看台</span>
+                </div>
+                <div>
+                  <div class="ch-name">CCTV-8 电视剧</div>
+                  <div class="ch-now"><span class="live-dot"></span>正在播：黄金强档连续剧</div>
+                </div>
+              </div>
+
+              <div class="ch-card">
+                <div class="ch-top">
+                  <span class="ch-num">021</span>
+                  <span class="ch-badge">本地台</span>
+                </div>
+                <div>
+                  <div class="ch-name">重庆卫视</div>
+                  <div class="ch-now"><span class="live-dot"></span>正在播：重庆新闻联播</div>
+                </div>
+              </div>
+
+              <div class="ch-card">
+                <div class="ch-top">
+                  <span class="ch-num">013</span>
+                  <span class="ch-badge">央视新闻</span>
+                </div>
+                <div>
+                  <div class="ch-name">CCTV-13 新闻</div>
+                  <div class="ch-now"><span class="live-dot"></span>正在播：共同关注</div>
+                </div>
+              </div>
+
+              <div class="ch-card">
+                <div class="ch-top">
+                  <span class="ch-num">004</span>
+                  <span class="ch-badge">健康科普</span>
+                </div>
+                <div>
+                  <div class="ch-name">CCTV-4 中文国际</div>
+                  <div class="ch-now"><span class="live-dot"></span>正在播：中华医药</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="keypad-panel">
+            <div>
+              <div class="kp-title">数字键直接换台</div>
+              <div class="kp-desc">不用翻菜单，按遥控器上的数字键，3 秒内直接跳到对应电视台</div>
+              <div class="kp-display">
+                <div class="digits">001</div>
+                <div class="hint">已识别：CCTV-1 综合</div>
+              </div>
+            </div>
+            <div class="kp-grid">
+              <div class="kp-btn hi">1</div><div class="kp-btn">2</div><div class="kp-btn">3</div>
+              <div class="kp-btn">4</div><div class="kp-btn">5</div><div class="kp-btn">6</div>
+              <div class="kp-btn">7</div><div class="kp-btn">8</div><div class="kp-btn">9</div>
+              <div class="kp-btn" style="font-size:24px;">回看</div><div class="kp-btn hi">0</div><div class="kp-btn" style="font-size:24px;">收藏</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <div class="foot-keys">
+            <span><span class="key-cap">数字 0–9</span>直接输台号</span>
+            <span><span class="key-cap hi">确认</span>全屏看直播</span>
+            <span><span class="key-cap">频道+/-</span>上下换台</span>
+          </div>
+          <span>完整保留传统数字键换台习惯</span>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: 戏曲、老剧、养生与广场舞大卡直达 ==================== -->
+      <section class="screen" id="s3">
+        <div class="topbar">
+          <div class="topbar-left">
+            <span class="mode-badge">长辈模式</span>
+            <div class="nav-tabs">
+              <span class="nav-tab">首页</span>
+              <span class="nav-tab">看直播</span>
+              <span class="nav-tab on">戏曲老剧</span>
+              <span class="nav-tab">养生广场舞</span>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <span class="switch-std">切回标准版</span>
+            <span class="clock">09:15</span>
+          </div>
+        </div>
+
+        <div class="s3-body">
+          <div class="sec-head">
+            <h2>四大常看专区 · 一键直达</h2>
+            <span>全免费看 · 无多层菜单</span>
+          </div>
+          <div class="s3-grid">
+            <div class="theme-card tc-opera focused">
+              <div class="tc-top">
+                <span class="tc-pill">24 小时戏曲连播</span>
+                <span class="tc-icon">🎭</span>
+              </div>
+              <div>
+                <div class="tc-title">戏曲名家</div>
+                <div class="tc-sub">京剧、川剧、豫剧、黄梅戏经典选段，打开即连播</div>
+              </div>
+              <div class="tc-foot">
+                <span class="tc-shows">热播：《穆桂英挂帅》《白蛇传》</span>
+                <span class="focus-pill">按【确认】直接看</span>
+              </div>
+            </div>
+
+            <div class="theme-card tc-drama">
+              <div class="tc-top">
+                <span class="tc-pill">全集免费连播</span>
+                <span class="tc-icon">📺</span>
+              </div>
+              <div>
+                <div class="tc-title">经典老剧</div>
+                <div class="tc-sub">年代大剧、经典抗战剧与家庭伦理剧，自动连播下一集</div>
+              </div>
+              <div class="tc-foot">
+                <span class="tc-shows">热播：《父母爱情》《亮剑》《大宅门》</span>
+              </div>
+            </div>
+
+            <div class="theme-card tc-health">
+              <div class="tc-top">
+                <span class="tc-pill">每日晨练跟做</span>
+                <span class="tc-icon">🌿</span>
+              </div>
+              <div>
+                <div class="tc-title">养生与八段锦</div>
+                <div class="tc-sub">慢速口令带练八段锦、太极拳与三甲专家健康科普</div>
+              </div>
+              <div class="tc-foot">
+                <span class="tc-shows">推荐：标准八段锦 · 节气食补 · 护颈操</span>
+              </div>
+            </div>
+
+            <div class="theme-card tc-dance">
+              <div class="tc-top">
+                <span class="tc-pill">大字分解教学</span>
+                <span class="tc-icon">💃</span>
+              </div>
+              <div>
+                <div class="tc-title">热门广场舞</div>
+                <div class="tc-sub">背面慢动作分解教学，大屏客厅随时跟跳锻炼</div>
+              </div>
+              <div class="tc-foot">
+                <span class="tc-shows">推荐：最炫民族风 · 十六步健身舞 · 经典红歌</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <div class="foot-keys">
+            <span><span class="key-cap">上下左右</span>切换四大专区</span>
+            <span><span class="key-cap hi">确认</span>打开即播</span>
+            <span><span class="key-cap">语音键</span>直接说“看京剧”</span>
+          </div>
+          <span>一级直达 · 最多不超过 2 级页面</span>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: 焦点语音自动读屏（无障碍模式） ==================== -->
+      <section class="screen" id="s4">
+        <div class="topbar">
+          <div class="topbar-left">
+            <span class="mode-badge">长辈模式</span>
+            <span class="a11y-status">🔊 无障碍语音读屏：已开启（偏慢语速）</span>
+          </div>
+          <div class="topbar-right">
+            <span class="switch-std">读屏设置</span>
+            <span class="clock">10:05</span>
+          </div>
+        </div>
+
+        <div class="s4-body">
+          <div class="sec-head">
+            <h2>光标移到哪一项，电视自动清晰念出来</h2>
+            <span>符合广电总局 18 号令无障碍规范</span>
+          </div>
+
+          <div class="s4-list">
+            <div class="s4-item">
+              <div class="s4-left">
+                <span class="s4-idx">001</span>
+                <div>
+                  <div class="s4-name">CCTV-1 综合频道</div>
+                  <div class="s4-desc">正在播出：朝闻天下</div>
+                </div>
+              </div>
+              <span class="s4-right">按确认观看</span>
+            </div>
+
+            <div class="s4-item focused">
+              <div class="s4-left">
+                <span class="s4-idx">011</span>
+                <div>
+                  <div class="s4-name">CCTV-11 戏曲频道 · 《穆桂英挂帅》</div>
+                  <div class="s4-desc">高清免费直播 · 已开启清晰人声增强</div>
+                </div>
+              </div>
+              <span class="focus-pill">🔊 正在朗读此项</span>
+            </div>
+
+            <div class="s4-item">
+              <div class="s4-left">
+                <span class="s4-idx">接着看</span>
+                <div>
+                  <div class="s4-name">父母爱情 · 第 18 集</div>
+                  <div class="s4-desc">上次看到 28 分 15 秒</div>
+                </div>
+              </div>
+              <span class="s4-right">按确认续播</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tts-bar">
+          <div class="tts-wave">
+            <span style="height:20px;"></span><span style="height:46px;"></span>
+            <span style="height:32px;"></span><span style="height:54px;"></span>
+            <span style="height:26px;"></span>
+          </div>
+          <div class="tts-txt">
+            <div class="tts-label">电视正在语音播报（语速：0.8x 偏慢清晰）</div>
+            <div class="tts-quote">“当前选中：011 戏曲频道，正在播穆桂英挂帅，按确认键打开播放。”</div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <div class="foot-keys">
+            <span><span class="key-cap">上下键</span>移动即自动朗读</span>
+            <span><span class="key-cap hi">确认</span>打开当前项</span>
+            <span><span class="key-cap">菜单键</span>调节朗读语速</span>
+          </div>
+          <span>视力障碍与高龄长辈可盲操使用</span>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5: 屏蔽弹窗与防误触消费锁（可代付） ==================== -->
+      <section class="screen" id="s5">
+        <div class="topbar">
+          <div class="topbar-left">
+            <span class="mode-badge">长辈模式</span>
+            <div class="nav-tabs">
+              <span class="nav-tab">首页</span>
+              <span class="nav-tab">看直播</span>
+              <span class="nav-tab on">经典老剧</span>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <span class="switch-std">消费保护：已开</span>
+            <span class="clock">20:10</span>
+          </div>
+        </div>
+
+        <div class="s5-bg-blur">
+          <div class="s3-grid" style="height:760px;">
+            <div class="theme-card tc-drama"><div class="tc-title">经典老剧</div></div>
+            <div class="theme-card tc-opera"><div class="tc-title">戏曲名家</div></div>
+          </div>
+        </div>
+
+        <div class="modal-backdrop">
+          <div class="guard-modal">
+            <div>
+              <span class="guard-badge">🛡️ 防误触消费保护 · 不会一键扣费</span>
+              <div class="guard-title">这部片子需要开通会员<br>现在还没有扣任何费用</div>
+              <div class="guard-price">
+                当前节目：《人世间》全集（VIP 专享）<br>
+                资费说明：<b>影视会员 25 元 / 月</b>（无自动隐蔽扣费）
+              </div>
+              <div class="guard-btns">
+                <div class="g-btn focused">不订购，返回看免费节目（默认选中）</div>
+                <div class="g-btn safe">发给子女微信代付（已绑定：女儿小雅）</div>
+              </div>
+            </div>
+
+            <div class="qr-box">
+              <div class="qr-title">子女微信扫码代付</div>
+              <div class="qr-sub">可拍照发给子女，或在子女微信小程序直接确认，老人端绝不误扣</div>
+              <svg class="qr-svg" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
+                <rect width="21" height="21" fill="#ffffff"/>
+                <path fill="#102030" d="M1,1h7v7h-7z M2,2v5h5v-5z M3,3h3v3h-3z M13,1h7v7h-7z M14,2v5h5v-5z M15,3h3v3h-3z M1,13h7v7h-7z M2,14v5h5v-5z M3,15h3v3h-3z M9,2h2v2h-2z M10,5h2v2h-2z M9,9h3v3h-3z M13,10h2v3h-2z M16,9h4v2h-4z M17,12h3v2h-3z M9,14h2v3h-2z M12,14h3v2h-3z M16,15h4v4h-4z M17,16v2h2v-2z M10,18h4v2h-4z M3,9h4v2h-4z M1,10h2v2h-2z M6,11h2v1h-2z"/>
+              </svg>
+              <div class="qr-foot">广电双治理 · 透明消费零误触</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <div class="foot-keys">
+            <span><span class="key-cap hi">确认</span>安全返回免费区</span>
+            <span><span class="key-cap">返回</span>关闭提示</span>
+          </div>
+          <span>默认焦点落在“不订购”，防止长辈误按确认键扣费</span>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 6: 老人语音或大按钮一键呼叫子女 ==================== -->
+      <section class="screen" id="s6">
+        <div class="topbar">
+          <div class="topbar-left">
+            <span class="mode-badge">长辈模式</span>
+            <div class="nav-tabs">
+              <span class="nav-tab on">亲情呼叫</span>
+              <span class="nav-tab">返回首页</span>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <span class="switch-std">已绑定子女：小雅</span>
+            <span class="clock">15:40</span>
+          </div>
+        </div>
+
+        <div class="s6-body">
+          <div class="tv-call-panel">
+            <div>
+              <span class="call-status-pill">✓ 已向女儿（小雅）发送微信提醒</span>
+              <div class="tv-call-title">正在通知子女来帮忙<br>您不用做其他操作</div>
+              <div class="tv-call-desc">
+                已同步告知您当前停留在「长辈模式首页」，子女收到微信后可直接远程帮您找片、换台，或直接给您回电话。
+              </div>
+              <div class="tv-call-actions">
+                <div class="big-action focused">返回刚才看的电视</div>
+                <div class="big-action">再提醒一次子女</div>
+              </div>
+            </div>
+            <div class="voice-tip-box">
+              💡 提示：找不到台时，直接按语音键说“帮我叫女儿”也能一键通知
+            </div>
+          </div>
+
+          <div class="phone-mock">
+            <div class="ph-top">
+              <span>15:40</span>
+              <span>子女手机端 · 微信通知</span>
+            </div>
+            <div class="ph-wx-hdr">💬 微信服务通知</div>
+            <div class="ph-card">
+              <div>
+                <h4>家里电视发来求助提醒</h4>
+                <div class="ph-rows">
+                  <div><b>发起设备：</b>客厅电视（长辈模式）</div>
+                  <div><b>当前画面：</b>长辈模式首页</div>
+                  <div><b>发起时间：</b>今天 15:40</div>
+                  <div><b>说明：</b>爸妈按了大屏「呼叫子女」按钮，可能需要帮找片或切台</div>
+                </div>
+              </div>
+              <div>
+                <div class="ph-cta">远程帮爸妈操作电视</div>
+                <div class="ph-cta sec">直接给爸妈回电话</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <div class="foot-keys">
+            <span><span class="key-cap hi">确认</span>返回看电视</span>
+            <span><span class="key-cap">语音键</span>说“呼叫子女”随时求助</span>
+          </div>
+          <span>大屏求助 → 子女微信实时送达 → 远程代操闭环</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function fit() {
+  if (document.body.classList.contains('shot')) return;
+  const stage = document.getElementById('stage');
+  const vp = document.getElementById('viewport');
+  const s = Math.min((stage.clientWidth - 40) / 1920, (stage.clientHeight - 40) / 1080);
+  vp.style.transform = `scale(${s})`;
+}
+function show(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.toggle('active', el.id === id));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.goto === id));
+}
+document.querySelectorAll('#nav a').forEach(a => a.addEventListener('click', () => show(a.dataset.goto)));
+const params = new URLSearchParams(location.search);
+if (params.get('shot') === '1') document.body.classList.add('shot');
+if (params.get('s')) show(params.get('s'));
+window.addEventListener('resize', fit);
+fit();
+</script>
+</body>
+</html>

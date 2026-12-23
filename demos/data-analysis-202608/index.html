@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>每日一练与全站数据分析（14 页完整报告） · 田彬玏</title>
+<style>
+  :root {
+    --bg: #0f1722;
+    --panel: #172233;
+    --line: #28384e;
+    --text: #eef3f9;
+    --muted: #9eb0c7;
+    --accent: #3b82f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .title-wrap { display: flex; align-items: center; gap: 14px; }
+  .back {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13.5px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .back:hover { color: #fff; border-color: var(--accent); }
+  h1 { font-size: 16px; font-weight: 700; }
+  .controls { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+  button {
+    background: #223248;
+    color: #fff;
+    border: 1px solid var(--line);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13.5px;
+  }
+  button:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .counter { color: var(--muted); min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 24px 12px;
+  }
+  .stage {
+    width: 100%;
+    max-width: 1120px;
+    background: #000;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+  }
+  .stage img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .thumbs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 12px 24px 18px;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+  }
+  .thumb {
+    flex: 0 0 132px;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.65;
+    position: relative;
+    background: #000;
+  }
+  .thumb.active { border-color: var(--accent); opacity: 1; }
+  .thumb:hover { opacity: 0.95; }
+  .thumb img { width: 100%; display: block; }
+  .thumb span {
+    position: absolute;
+    bottom: 3px;
+    right: 4px;
+    font-size: 11px;
+    background: rgba(0,0,0,0.72);
+    color: #fff;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <a class="back" href="../../index.html">← 返回作品集</a>
+      <h1>全站流量结构与每日一练周留存归因分析（14 页）</h1>
+    </div>
+    <div class="controls">
+      <button id="prevBtn" type="button">← 上一页</button>
+      <span id="counter" class="counter">1 / 14</span>
+      <button id="nextBtn" type="button">下一页 →</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="stage">
+      <img id="slideImg" src="./slides/slide01.png" alt="数据分析报告第 1 页" />
+    </div>
+  </main>
+
+  <div id="thumbs" class="thumbs"></div>
+
+<script>
+  const TOTAL = 14;
+  let cur = 1;
+  const img = document.getElementById('slideImg');
+  const counter = document.getElementById('counter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const thumbsEl = document.getElementById('thumbs');
+
+  const pad = n => String(n).padStart(2, '0');
+
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'thumb' + (i === 1 ? ' active' : '');
+    d.dataset.idx = i;
+    d.innerHTML = `<img src="./slides/slide${pad(i)}.png" alt="第${i}页" loading="lazy" /><span>${i}</span>`;
+    d.addEventListener('click', () => go(i));
+    thumbsEl.appendChild(d);
+  }
+
+  function go(n) {
+    cur = Math.max(1, Math.min(TOTAL, n));
+    img.src = `./slides/slide${pad(cur)}.png`;
+    img.alt = `数据分析报告第 ${cur} 页`;
+    counter.textContent = `${cur} / ${TOTAL}`;
+    prevBtn.disabled = cur === 1;
+    nextBtn.disabled = cur === TOTAL;
+    document.querySelectorAll('.thumb').forEach(t => {
+      const active = Number(t.dataset.idx) === cur;
+      t.classList.toggle('active', active);
+      if (active) t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    });
+  }
+
+  prevBtn.addEventListener('click', () => go(cur - 1));
+  nextBtn.addEventListener('click', () => go(cur + 1));
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') go(cur - 1);
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+  });
+  go(1);
+</script>
+</body>
+</html>

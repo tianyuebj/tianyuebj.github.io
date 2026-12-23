@@ -1,0 +1,1369 @@
+@import url('https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+SC:wght@500;700;900&family=Shippori+Mincho:wght@700;800&display=swap');
+
+:root {
+  --abyss: #05070c;
+  --ink-deep: #0b0e16;
+  --ink-plaque: #0d111a;
+  --ink-card: rgba(10, 14, 22, 0.58);
+  --brass: #c89646;
+  --brass-bright: #e8b85c;
+  --brass-dim: rgba(200, 150, 70, 0.36);
+  --ivory: #f0e6d2;
+  --ash: #9ba4b2;
+
+  /* 4 Orthogonal Hard-Edge Pixel Word Card Colors (Matching Figma V3 Spec 21:81) */
+  --type-n: #e6a94c;
+  --type-n-bg: #1d170f;
+  --type-loc: #4eb8ac;
+  --type-loc-bg: #0f1f20;
+  --type-cop: #e05344;
+  --type-cop-bg: #261212;
+  --type-act: #b482e8;
+  --type-act-bg: #1c1227;
+
+  --win-green: #58c98a;
+
+  /* Hybrid CJK Pixel Typography: Retro DotGothic16 for JP + Crisp Serif for CN (Anti-blur!) */
+  --font-jp: 'DotGothic16', 'Yu Gothic', monospace;
+  --font-serif: 'Noto Serif SC', 'Shippori Mincho', 'Songti SC', serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--abyss);
+  color: var(--ivory);
+  font-family: var(--font-serif);
+}
+
+/* ================= 16:9 UNIFIED PC-98 GAME STAGE ================= */
+.viewport-shell {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, #0d121d 0%, #04060a 100%);
+  padding: 8px;
+}
+
+.game-frame {
+  position: relative;
+  width: min(100%, calc((100vh - 16px) * 16 / 9), 1280px);
+  height: min(100%, calc((100vw - 16px) * 9 / 16), 720px);
+  min-width: 960px;
+  min-height: 540px;
+  display: grid;
+  grid-template-rows: 46px 1fr 118px;
+  background: #090c14 url('assets/bg_station.jpg') center center / cover no-repeat;
+  border: 2px solid #2b241a;
+  box-shadow: 0 0 0 2px #05070c, 0 18px 60px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+/* Subtle diagonal rainy night animation behind UI */
+.rain-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.14;
+  background-image: repeating-linear-gradient(
+    102deg,
+    transparent 0 28px,
+    rgba(166, 198, 232, 0.35) 28px 29px,
+    transparent 29px 64px
+  );
+  background-size: 160px 160px;
+  animation: rainFall 1.3s linear infinite;
+}
+
+@keyframes rainFall {
+  from { background-position: 0 0; }
+  to { background-position: -32px 160px; }
+}
+
+/* ================= TOP MINIMALIST BRASS HUD (NO SAAS BOXES) ================= */
+.hud-top {
+  position: relative;
+  z-index: 42;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  background: linear-gradient(180deg, rgba(7, 9, 15, 0.94) 0%, rgba(7, 9, 15, 0.72) 85%, transparent 100%);
+  border-bottom: 1px solid rgba(200, 150, 70, 0.22);
+}
+
+.tool-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: rgba(13, 17, 26, 0.85);
+  border: 2px solid rgba(200, 150, 70, 0.38);
+  color: var(--brass-bright);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #04060a;
+  transition: transform 0.08s, border-color 0.12s, background 0.12s;
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+}
+
+.icon-btn .icon-glyph {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.icon-btn:hover:not(:disabled) {
+  border-color: var(--brass-bright);
+  background: #1d1912;
+  transform: translate(-1px, -1px);
+}
+
+.icon-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.icon-btn.fog-mode {
+  border-color: var(--type-loc);
+  color: var(--type-loc);
+  background: #102022;
+}
+
+/* Center Enamel Objective Strip (High contrast >= 8:1, unmistakable goal in 0.3s!) */
+.goal-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.goal-seal {
+  background: var(--brass-bright);
+  color: #130e07;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 2px 7px;
+  letter-spacing: 0.06em;
+  box-shadow: 2px 2px 0 #04060a;
+  flex-shrink: 0;
+}
+
+.goal-checklist {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.goal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ivory);
+  background: rgba(11, 14, 22, 0.9);
+  border: 1px solid rgba(200, 150, 70, 0.38);
+  padding: 2px 8px;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 #04060a;
+}
+
+.goal-pill .gp-icon {
+  color: var(--brass-bright);
+  font-size: 11px;
+}
+
+.goal-pill.is-done {
+  color: #9bf3be;
+  border-color: var(--win-green);
+  background: rgba(15, 36, 24, 0.92);
+  text-decoration: line-through;
+  text-decoration-color: rgba(155, 243, 190, 0.55);
+}
+
+.goal-pill.is-done .gp-icon {
+  color: var(--win-green);
+}
+
+.goal-pill.is-ready {
+  color: #0b1c12;
+  background: var(--win-green);
+  border-color: #9af2be;
+}
+
+.goal-pill.is-ready .gp-icon {
+  color: #0b1c12;
+}
+
+/* Right 5-Act Railway Seals + Counters */
+.act-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.act-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.act-tab {
+  background: rgba(11, 14, 22, 0.85);
+  border: 2px solid rgba(200, 150, 70, 0.25);
+  color: var(--ash);
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 900;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 2px 2px 0 #04060a;
+}
+
+.act-tab:hover {
+  border-color: var(--brass);
+  color: var(--ivory);
+}
+
+.act-tab.active {
+  border-color: var(--brass-bright);
+  color: #fff2d4;
+  background: #281f12;
+}
+
+.act-tab.cleared {
+  border-color: rgba(88, 201, 138, 0.72);
+}
+
+.act-tab .clear-dot {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--win-green);
+}
+
+.meta-readout {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: rgba(9, 12, 19, 0.85);
+  border: 1px solid rgba(200, 150, 70, 0.25);
+  padding: 3px 7px;
+}
+
+.egg-counter {
+  color: var(--brass-bright);
+}
+
+.step-count {
+  color: var(--ash);
+}
+
+/* ================= MAIN STAGE: 3 UNIFIED ENAMEL PLAQUE + PIXEL PORTRAIT COLUMNS ================= */
+.stage-board {
+  position: relative;
+  z-index: 10;
+  min-height: 0;
+  padding: 12px 22px 14px;
+  display: flex;
+  overflow: hidden;
+}
+
+.stage-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.stage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.col-rule-wrap {
+  min-height: 144px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* Railway Enamel Rule Plaque (Exact Match to Figma V3 19:82 — Dark Navy, Brass Hairline & Pixel Rivets) */
+.rule-plaque {
+  position: relative;
+  background: rgba(11, 14, 22, 0.94);
+  border: 2px solid var(--brass);
+  box-shadow: inset 0 0 0 2px #070a10, 4px 4px 0 rgba(3, 5, 10, 0.9);
+  padding: 8px 12px 10px;
+  transition: border-color 0.16s;
+}
+
+/* Tiny 2px brass rivets on enamel plaque corners */
+.rule-plaque::before,
+.rule-plaque::after {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--brass-bright);
+  top: 4px;
+  pointer-events: none;
+}
+.rule-plaque::before { left: 4px; }
+.rule-plaque::after { right: 4px; }
+
+.rule-plaque.inactive {
+  border-style: dashed;
+  border-color: rgba(155, 164, 178, 0.35);
+  background: rgba(9, 12, 18, 0.82);
+}
+
+.rule-plaque.flash-reject {
+  z-index: 34;
+  border-color: var(--type-cop);
+  box-shadow: inset 0 0 0 2px #2b0f0f, 0 0 0 2px var(--type-cop), 4px 4px 0 #04060a;
+  animation: plaqueShake 0.34s steps(4);
+}
+
+.rule-plaque.flash-good {
+  border-color: var(--win-green);
+}
+
+@keyframes plaqueShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.rule-label {
+  font-size: 11px;
+  color: #b7aa92;
+  margin-bottom: 7px;
+  padding: 0 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.rule-speak-btn {
+  background: transparent;
+  border: 1px solid rgba(200, 150, 70, 0.4);
+  color: var(--brass-bright);
+  font-family: var(--font-jp);
+  font-size: 11px;
+  padding: 0 5px;
+  cursor: pointer;
+}
+
+.rule-speak-btn:hover {
+  background: var(--brass-bright);
+  color: #120d07;
+}
+
+.rule-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.fixed-text {
+  font-family: var(--font-jp);
+  font-size: 18px;
+  color: #cfc5b4;
+}
+
+/* Non-snippable fixed words: bare DotGothic16 text + soft dark-ink backdrop + 2px dotted underline when lit */
+.fixed-word {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-jp);
+  font-size: 18px;
+  color: #cdc3b1;
+  padding: 2px 3px;
+  border-bottom: 2px dotted transparent;
+  cursor: help;
+}
+
+.fixed-word:hover {
+  color: var(--ivory);
+  border-bottom-color: rgba(235, 226, 208, 0.35);
+}
+
+.fixed-word.lit-by-lantern,
+.fixed-word.peeking {
+  z-index: 36;
+  color: #fff6e0;
+  background: rgba(25, 29, 40, 0.92);
+  border-bottom-color: var(--brass-bright);
+}
+
+/* Fixed word serif gloss floats BELOW (zero overlap with snippable chip gloss above!) */
+.fixed-gloss {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0c1018;
+  border: 1px dashed rgba(235, 226, 208, 0.65);
+  color: #ede4d3;
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 #04060a;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 42;
+}
+
+.fixed-word.lit-by-lantern .fixed-gloss,
+.fixed-word.peeking .fixed-gloss {
+  opacity: 1;
+}
+
+/* Exit column top plate (Acts 1-3) */
+.exit-header-card {
+  border: 2px dashed rgba(200, 150, 70, 0.3);
+  background: rgba(11, 14, 22, 0.78);
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #b7aa92;
+  text-align: center;
+  box-shadow: 3px 3px 0 rgba(3, 5, 10, 0.85);
+}
+
+.exit-header-card.ready {
+  border-style: solid;
+  border-color: var(--win-green);
+  color: #aef7cb;
+  background: rgba(13, 33, 23, 0.92);
+}
+
+/* Hard-Edge 2px Vertical Causal Conduit */
+.col-conduit {
+  height: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.conduit-line {
+  width: 2px;
+  height: 100%;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--brass-bright) 0 4px,
+    transparent 4px 8px
+  );
+  position: relative;
+}
+
+.conduit-line::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  background: var(--brass-bright);
+}
+
+.conduit-line::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--brass-bright);
+}
+
+.col-conduit.broken .conduit-line {
+  background: repeating-linear-gradient(to bottom, #646c7a 0 2px, transparent 2px 8px);
+}
+.col-conduit.broken .conduit-line::before { background: #646c7a; }
+.col-conduit.broken .conduit-line::after { border-top-color: #646c7a; }
+
+.col-conduit.good .conduit-line {
+  width: 2px;
+  background: var(--win-green);
+}
+.col-conduit.good .conduit-line::before { background: var(--win-green); }
+.col-conduit.good .conduit-line::after { border-top-color: var(--win-green); }
+
+.col-conduit.pulse-reject {
+  z-index: 34;
+}
+.col-conduit.pulse-reject .conduit-line {
+  width: 4px;
+  background: var(--type-cop);
+}
+.col-conduit.pulse-reject .conduit-line::before { background: var(--type-cop); }
+.col-conduit.pulse-reject .conduit-line::after { border-top-color: var(--type-cop); }
+
+.col-conduit.no-rule .conduit-line {
+  background: repeating-linear-gradient(to bottom, rgba(200, 150, 70, 0.28) 0 3px, transparent 3px 8px);
+}
+.col-conduit.no-rule .conduit-line::before { background: rgba(200, 150, 70, 0.4); }
+.col-conduit.no-rule .conduit-line::after { border-top-color: rgba(200, 150, 70, 0.4); }
+
+/* ================= 4 ORTHOGONAL HARD-EDGE 2PX PIXEL WORD CARDS (FIGMA SPEC 21:81!) ================= */
+/* ZERO smooth border-radius pills! Strictly 2px integer pixel grid! */
+.word-slot {
+  position: relative;
+  min-width: 68px;
+  min-height: 38px;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* [N] Amber Notched Square Ticket Slot */
+.word-slot[data-accept="N"] {
+  border: 2px dashed rgba(230, 169, 76, 0.55);
+  background: rgba(230, 169, 76, 0.06);
+}
+
+/* [LOC] Bronze-Teal Diagonal Stepped-Corner Slot */
+.word-slot[data-accept="LOC"] {
+  border: 2px dashed rgba(78, 184, 172, 0.6);
+  background: rgba(78, 184, 172, 0.06);
+  box-shadow: inset 4px 0 0 -2px rgba(78, 184, 172, 0.45), inset -4px 0 0 -2px rgba(78, 184, 172, 0.45);
+}
+
+/* [COP] Vermilion Stepped-Octagon Stamp Slot (NO smooth 999px capsule!) */
+.word-slot[data-accept="COP"] {
+  border: 2px dashed rgba(224, 83, 68, 0.65);
+  background: rgba(224, 83, 68, 0.07);
+}
+
+/* [ACT] Violet Riveted Left-Bar Slot */
+.word-slot[data-accept="ACT"] {
+  border: 2px dashed rgba(180, 130, 232, 0.65);
+  border-left: 4px solid rgba(180, 130, 232, 0.7);
+  background: rgba(180, 130, 232, 0.07);
+}
+
+/* Pocket Clip Slot (Recessed inside wooden desk) */
+.word-slot[data-accept="ANY"] {
+  border: 2px solid #594426;
+  background: rgba(11, 10, 12, 0.88);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(232, 184, 92, 0.25);
+  min-width: 112px;
+  min-height: 44px;
+}
+
+/* Compatible target ember-gold pixel bracket (pierces dark veil cleanly!) */
+.word-slot.compatible-target {
+  z-index: 33;
+  border-style: solid !important;
+  border-color: #ffe399 !important;
+  box-shadow: 0 0 0 2px #070a10, 0 0 0 4px var(--brass-bright);
+  animation: pixelBlink 0.7s steps(2) infinite;
+}
+
+@keyframes pixelBlink {
+  0% { filter: brightness(1); }
+  50% { filter: brightness(1.22); }
+}
+
+.word-slot.incompatible-dim {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.slot-empty-tag {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  color: rgba(235, 226, 208, 0.48);
+  padding: 0 6px;
+}
+
+/* ---- PIXEL WORD CHIPS ---- */
+.word-chip {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 16px 4px 11px;
+  font-family: var(--font-jp);
+  font-size: 17.5px;
+  color: var(--ivory);
+  line-height: 1.15;
+  border: 2px solid var(--type-n);
+  background: var(--type-n-bg);
+  box-shadow: 2px 2px 0 #04060a;
+  cursor: grab;
+  transition: transform 0.08s;
+}
+
+.word-chip:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 3px 4px 0 #04060a;
+}
+
+.chip-snip-icon {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-size: 9px;
+  color: rgba(240, 230, 210, 0.45);
+  pointer-events: none;
+}
+
+.word-chip:hover .chip-snip-icon {
+  color: #ffe399;
+}
+
+.word-chip.nudge-hint {
+  z-index: 35;
+  border-color: #fff2c2 !important;
+  box-shadow: 0 0 0 2px #05070c, 0 0 0 4px var(--brass-bright);
+  animation: pixelBlink 0.65s steps(2) infinite;
+}
+
+/* [N] Amber Notched Hard-Card Ticket (Left & Right 4px Ticket-Punch Notches!) */
+.word-chip[data-type="N"] {
+  border-color: var(--type-n);
+  background: var(--type-n-bg);
+}
+.word-chip[data-type="N"]::before,
+.word-chip[data-type="N"]::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 6px;
+  background: var(--ink-plaque);
+  border: 2px solid var(--type-n);
+  pointer-events: none;
+}
+.word-chip[data-type="N"]::before { left: -2px; border-left: 0; }
+.word-chip[data-type="N"]::after  { right: -2px; border-right: 0; }
+
+/* [LOC] Bronze-Teal Stepped Diagonal-Corner Plaque (2px pixel notches at TL/BR!) */
+.word-chip[data-type="LOC"] {
+  border-color: var(--type-loc);
+  background: var(--type-loc-bg);
+  box-shadow: inset 2px 2px 0 rgba(78, 184, 172, 0.25), 2px 2px 0 #04060a;
+}
+.word-chip[data-type="LOC"]::before,
+.word-chip[data-type="LOC"]::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: var(--ink-plaque);
+  pointer-events: none;
+}
+.word-chip[data-type="LOC"]::before {
+  top: -2px; left: -2px;
+  border-right: 2px solid var(--type-loc);
+  border-bottom: 2px solid var(--type-loc);
+}
+.word-chip[data-type="LOC"]::after {
+  bottom: -2px; right: -2px;
+  border-left: 2px solid var(--type-loc);
+  border-top: 2px solid var(--type-loc);
+}
+
+/* [COP] Vermilion Hard-Edge Stepped Octagon Stamp (4 corner pixel cutouts — ZERO smooth pill!) */
+.word-chip[data-type="COP"] {
+  border-color: var(--type-cop);
+  background: var(--type-cop-bg);
+  padding: 4px 18px 4px 13px;
+  box-shadow: inset 0 0 0 1px rgba(224, 83, 68, 0.35), 2px 2px 0 #04060a;
+}
+.word-chip[data-type="COP"]::before,
+.word-chip[data-type="COP"]::after {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--type-cop);
+  pointer-events: none;
+}
+.word-chip[data-type="COP"]::before { top: 2px; left: 2px; }
+.word-chip[data-type="COP"]::after  { bottom: 2px; right: 2px; }
+
+/* [ACT] Steel-Violet Left-6px Riveted Action Plaque */
+.word-chip[data-type="ACT"] {
+  border-color: var(--type-act);
+  border-left: 6px solid var(--type-act);
+  background: var(--type-act-bg);
+  padding-left: 9px;
+}
+.word-chip[data-type="ACT"]::before,
+.word-chip[data-type="ACT"]::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  width: 2px;
+  height: 2px;
+  background: #140d1d;
+  pointer-events: none;
+}
+.word-chip[data-type="ACT"]::before { top: 4px; }
+.word-chip[data-type="ACT"]::after  { bottom: 4px; }
+
+/* Crisp Serif Gloss above Snippable Chip (Dark-ink contrast shield >= 14:1!) */
+.chip-gloss {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0d1018;
+  border: 2px solid var(--brass-bright);
+  color: #ffe6a8;
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 #04060a;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 42;
+}
+
+.word-chip.lit-by-lantern .chip-gloss,
+.word-chip.peeking .chip-gloss {
+  opacity: 1;
+}
+
+.word-chip.lit-by-lantern,
+.word-chip.peeking {
+  z-index: 36;
+  outline: 2px solid #ffe49c;
+  outline-offset: 1px;
+}
+
+.chip-kanji-mini {
+  font-family: var(--font-serif);
+  font-size: 10px;
+  color: rgba(240, 230, 210, 0.65);
+  margin-top: 1px;
+}
+
+body.fog-only .chip-kanji-mini {
+  display: none;
+}
+
+/* ================= FRAMED PC-98 PIXEL ART ENTITY WINDOWS ================= */
+.zone-cell {
+  flex: 1;
+  background: var(--ink-card);
+  border: 2px solid rgba(200, 150, 70, 0.34);
+  box-shadow: inset 0 0 0 2px rgba(5, 7, 12, 0.8), 4px 4px 0 rgba(3, 5, 10, 0.88);
+  padding: 10px 12px 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  position: relative;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.zone-cell.clickable {
+  cursor: pointer;
+}
+
+.zone-cell.clickable:hover {
+  border-color: var(--brass-bright);
+  background: rgba(18, 22, 34, 0.92);
+}
+
+.zone-cell.can-clear {
+  border-color: var(--win-green);
+  background: rgba(12, 26, 20, 0.9);
+}
+
+.zone-cell.weird-state {
+  border-color: var(--type-cop);
+  background: rgba(28, 12, 14, 0.9);
+}
+
+.zone-tag {
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  font-family: var(--font-jp);
+  font-size: 10.5px;
+  color: #a99f8c;
+  letter-spacing: 0.03em;
+}
+
+/* Framed PC-98 Pixel Art Portrait Window */
+.pixel-portrait-frame {
+  position: relative;
+  width: 146px;
+  height: 146px;
+  border: 2px solid #6b5331;
+  box-shadow: inset 0 0 0 2px #070a10, 3px 3px 0 #04060a;
+  background: #070a10;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.zone-cell.can-clear .pixel-portrait-frame {
+  border-color: var(--win-green);
+}
+
+.zone-cell.weird-state .pixel-portrait-frame {
+  border-color: var(--type-cop);
+}
+
+.pixel-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* Atmospheric variant filters for braked train / denied ticket / calm cower */
+.pixel-portrait-frame.fx-braked .pixel-portrait-img {
+  filter: saturate(0.45) brightness(0.68) contrast(1.15);
+}
+
+.pixel-portrait-frame.fx-denied .pixel-portrait-img {
+  filter: saturate(0.6) brightness(0.75) sepia(0.3);
+}
+
+.pixel-portrait-frame.fx-calm .pixel-portrait-img {
+  filter: hue-rotate(-15deg) brightness(0.95);
+}
+
+.portrait-stamp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(34, 8, 8, 0.34);
+  pointer-events: none;
+}
+
+.portrait-stamp span {
+  border: 2px solid var(--type-cop);
+  background: rgba(20, 7, 7, 0.92);
+  color: #ff9c92;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 900;
+  padding: 2px 10px;
+  letter-spacing: 0.12em;
+  box-shadow: 2px 2px 0 #04060a;
+}
+
+.entity-title {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--ivory);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.entity-sub {
+  font-size: 11.5px;
+  color: #b5ad9e;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.action-pill {
+  margin-top: 1px;
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 3px 12px;
+  border: 2px solid var(--brass);
+  color: var(--brass-bright);
+  background: rgba(24, 18, 10, 0.92);
+  box-shadow: 2px 2px 0 #04060a;
+}
+
+.zone-cell.can-clear .action-pill {
+  position: relative;
+  z-index: 33;
+  border-color: #9ff5c4;
+  color: #08180f;
+  background: var(--win-green);
+}
+
+/* ================= STAGE-SCOPED TWO-LAYER NOCTURNAL OIL-LANTERN ================= */
+/* Preserves rainy Kobe silhouettes (~22-28% cold indigo visibility) while cursor oil-lantern illuminates active column! */
+.lantern-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 1;
+  background: radial-gradient(
+    circle 205px at var(--slx, 220px) var(--sly, 180px),
+    rgba(255, 208, 120, 0.09) 0%,
+    rgba(255, 188, 92, 0.02) 45%,
+    rgba(4, 7, 14, 0.64) 76%,
+    rgba(3, 5, 11, 0.80) 100%
+  );
+}
+
+body.lantern-active .lantern-overlay {
+  background: radial-gradient(
+    circle 140px at var(--slx, 220px) var(--sly, 180px),
+    rgba(255, 220, 138, 0.15) 0%,
+    rgba(255, 196, 98, 0.04) 48%,
+    rgba(3, 5, 11, 0.82) 78%,
+    rgba(2, 4, 9, 0.92) 100%
+  );
+}
+
+body.lantern-flicker .lantern-overlay {
+  animation: lanternFlicker 0.34s steps(4);
+}
+
+@keyframes lanternFlicker {
+  0%, 100% { opacity: 1; }
+  25% { opacity: 0.65; }
+  55% { opacity: 0.95; }
+  75% { opacity: 0.55; }
+}
+
+/* ================= IN-STAGE FLOATING SUBTITLE BANNER ================= */
+.stage-banner {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 38;
+  pointer-events: none;
+  max-width: min(840px, calc(100% - 44px));
+  padding: 8px 16px;
+  background: rgba(9, 12, 19, 0.95);
+  border: 2px solid rgba(200, 150, 70, 0.55);
+  box-shadow: 4px 4px 0 #04060a;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #f0e6d2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stage-banner.pop-in {
+  animation: bannerPop 0.22s steps(4);
+}
+
+@keyframes bannerPop {
+  0% { transform: translate(-50%, 6px); opacity: 0.6; }
+  100% { transform: translate(-50%, 0); opacity: 1; }
+}
+
+.banner-tag {
+  display: none;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.banner-tag.visible {
+  display: inline-block;
+}
+
+.stage-banner.is-egg {
+  border-color: var(--type-cop);
+  background: rgba(34, 11, 11, 0.96);
+  color: #ffe2c6;
+}
+.stage-banner.is-egg .banner-tag {
+  background: var(--type-cop);
+  color: #160908;
+}
+
+.stage-banner.is-win {
+  border-color: var(--win-green);
+  background: rgba(11, 29, 20, 0.96);
+  color: #c8fad9;
+}
+.stage-banner.is-win .banner-tag {
+  background: var(--win-green);
+  color: #08180f;
+}
+
+.stage-banner.is-reject {
+  border-color: var(--type-cop);
+  background: rgba(30, 11, 12, 0.96);
+  color: #ffd3cc;
+}
+.stage-banner.is-reject .banner-tag {
+  border: 1px solid var(--type-cop);
+  color: #ff9c92;
+}
+
+.stage-banner.is-hint {
+  border-color: var(--type-loc);
+  background: rgba(11, 25, 28, 0.96);
+  color: #d3f7f2;
+}
+.stage-banner.is-hint .banner-tag {
+  background: var(--type-loc);
+  color: #071716;
+}
+
+/* ================= DIEGETIC FOREGROUND WOODEN-BRASS INSPECTION DESK ================= */
+.diegetic-desk {
+  position: relative;
+  z-index: 42;
+  display: grid;
+  grid-template-columns: 270px 1fr 270px;
+  align-items: center;
+  padding: 14px 22px 18px;
+  background: linear-gradient(180deg, rgba(16, 12, 9, 0.12) 0%, rgba(12, 9, 7, 0.45) 100%);
+  border-top: 2px solid rgba(200, 150, 70, 0.35);
+}
+
+/* Left Oil-Lantern Interactive Nameplate aligned beneath painted desk lantern */
+.lantern-hotspot-wrap {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  padding-left: 56px;
+}
+
+.lantern-plaque-btn {
+  background: rgba(15, 11, 8, 0.92);
+  border: 2px solid var(--brass);
+  color: #f6d58f;
+  font-family: var(--font-jp);
+  font-size: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 3px 3px 0 #04060a;
+  transition: background 0.12s, color 0.12s;
+}
+
+.lantern-plaque-btn:hover {
+  border-color: var(--brass-bright);
+  background: #241a0f;
+}
+
+.lamp-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--brass-bright);
+  box-shadow: 0 0 8px var(--brass-bright);
+}
+
+body.lantern-active .lantern-plaque-btn {
+  background: var(--brass-bright);
+  color: #140e07;
+  border-color: #fff0c2;
+}
+
+body.lantern-active .lamp-dot {
+  background: #140e07;
+  box-shadow: none;
+}
+
+/* Center Wooden Desk Recessed Brass Ticket Clips (票夹 I / 票夹 II) */
+.desk-center-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pocket-center {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.clip-bay {
+  position: relative;
+  padding-top: 4px;
+}
+
+.clip-brass-tab {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 6px;
+  background: var(--brass-bright);
+  border: 1px solid #4a3518;
+  z-index: 2;
+}
+
+.act1-desk-plaque {
+  display: none;
+  font-size: 12.5px;
+  color: #eadfc9;
+  background: rgba(13, 10, 8, 0.88);
+  border: 2px solid rgba(200, 150, 70, 0.45);
+  padding: 8px 16px;
+  box-shadow: 3px 3px 0 #04060a;
+}
+
+.act1-desk-plaque strong {
+  color: var(--brass-bright);
+}
+
+body.no-pocket .pocket-center {
+  display: none;
+}
+
+body.no-pocket .act1-desk-plaque {
+  display: block;
+}
+
+/* Right Desk Tray: Held Ticket-Scissors Readout */
+.desk-right-tray {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.held-tray {
+  background: rgba(13, 10, 8, 0.9);
+  border: 2px solid rgba(200, 150, 70, 0.4);
+  padding: 6px 12px;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 3px 3px 0 #04060a;
+}
+
+.held-tray.holding {
+  border-color: var(--brass-bright);
+  background: #22180e;
+}
+
+.held-label {
+  font-size: 10px;
+  color: #a99b84;
+  letter-spacing: 0.08em;
+}
+
+.held-value {
+  font-family: var(--font-jp);
+  font-size: 13px;
+  color: var(--ivory);
+}
+
+.held-tray.holding .held-value {
+  color: #ffe399;
+}
+
+/* ================= PIXEL TICKET-SCISSORS CURSOR CHIP ================= */
+.cursor-chip {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  display: none;
+  transform: translate(12px, 12px);
+}
+
+.cursor-chip.active {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pixel-scissors-icon {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(2px 2px 0 #04060a);
+}
+
+/* ================= CLEAR OVERLAY (HARD-EDGE ENAMEL STAMP MODAL) ================= */
+.clear-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(4, 6, 11, 0.88);
+  display: none;
+  place-items: center;
+  padding: 20px;
+}
+
+.clear-overlay.open {
+  display: grid;
+}
+
+.clear-box {
+  width: min(560px, 94vw);
+  background: #0d111a;
+  border: 2px solid var(--win-green);
+  box-shadow: inset 0 0 0 2px #070a10, 6px 6px 0 #03050a;
+  padding: 22px 26px;
+  text-align: center;
+}
+
+.clear-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--win-green);
+  color: var(--win-green);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.clear-box h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--win-green);
+}
+
+.clear-box p {
+  font-size: 13.5px;
+  color: var(--ivory);
+  margin: 0 0 16px;
+  line-height: 1.55;
+}
+
+.vocab-review-wrap {
+  border-top: 2px dashed rgba(200, 150, 70, 0.25);
+  border-bottom: 2px dashed rgba(200, 150, 70, 0.25);
+  padding: 10px 0 12px;
+  margin-bottom: 18px;
+}
+
+.vocab-review-title {
+  font-size: 11px;
+  color: var(--ash);
+  margin-bottom: 8px;
+}
+
+.vocab-review-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+
+.vocab-pill {
+  background: #141925;
+  border: 2px solid rgba(200, 150, 70, 0.35);
+  color: var(--ivory);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  padding: 4px 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 2px 2px 0 #04060a;
+}
+
+.vocab-pill:hover {
+  border-color: var(--brass-bright);
+  color: #ffe3a3;
+}
+
+.vocab-pill .vp-kana {
+  font-family: var(--font-jp);
+  font-size: 13.5px;
+}
+
+.vocab-pill .vp-lesson {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--type-loc);
+}
+
+.clear-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.px-btn {
+  background: #151923;
+  border: 2px solid rgba(200, 150, 70, 0.45);
+  color: var(--ivory);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  padding: 8px 16px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #04060a;
+}
+
+.px-btn:hover {
+  border-color: var(--brass-bright);
+}
+
+.px-btn-primary {
+  background: var(--brass-bright);
+  color: #140f08;
+  border: 2px solid #fff0c2;
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: 13.5px;
+  padding: 8px 20px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #04060a;
+}

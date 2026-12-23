@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 绘画与儿童绘本 · 跨端全流程产品设计画廊</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --frame: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 64px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    padding: 32px 24px 28px;
+  }
+  .hero-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+  .hero-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: #93c5fd;
+    background: rgba(59,130,246,.18);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .hero p {
+    color: #cbd5e1;
+    font-size: 14px;
+    max-width: 900px;
+  }
+  .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .stat-chip {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: #e2e8f0;
+  }
+  .stat-chip strong { color: #fff; margin-right: 4px; }
+  .filter-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(248,250,252,.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+  }
+  .filter-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .filter-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .filter-btn:hover { border-color: #94a3b8; color: var(--text); }
+  .filter-btn.active {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+  .container {
+    max-width: 1320px;
+    margin: 24px auto 0;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .product-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px 24px;
+    box-shadow: 0 1px 3px rgba(15,23,42,.04);
+  }
+  .product-section.hidden { display: none; }
+  .sec-header { margin-bottom: 18px; }
+  .sec-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .sec-title-row h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .arch-pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .meta-pill {
+    font-size: 12px;
+    color: var(--subtle);
+    background: var(--frame);
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .src-link {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .src-link:hover { text-decoration: underline; }
+  .flow-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .flow-node {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e293b;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .flow-arrow {
+    color: #94a3b8;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .highlight-box {
+    background: #f8fafc;
+    border-left: 3px solid #334155;
+    padding: 8px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    color: #334155;
+  }
+  .steps-grid {
+    display: grid;
+    gap: 16px;
+  }
+  .landscape-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .portrait-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .portrait-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 1080px) {
+    .landscape-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .portrait-grid, .portrait-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .landscape-grid, .portrait-grid, .portrait-grid-3 { grid-template-columns: 1fr; }
+  }
+  .step-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .step-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15,23,42,.08);
+    border-color: #94a3b8;
+  }
+  .img-frame {
+    position: relative;
+    background: var(--frame);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .landscape-frame {
+    height: 230px;
+  }
+  .portrait-frame {
+    height: 350px;
+  }
+  .img-frame img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.08);
+  }
+  .zoom-hint {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    background: rgba(15,23,42,.72);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .step-card:hover .zoom-hint { opacity: 1; }
+  .step-body {
+    padding: 12px 14px 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .step-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .step-dim {
+    font-size: 11px;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+  }
+  .step-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  /* Lightbox */
+  .lb-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,.88);
+    z-index: 200;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .lb-backdrop.open { display: flex; }
+  .lb-stage {
+    position: relative;
+    max-width: 92vw;
+    max-height: 76vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lb-stage img {
+    max-width: 90vw;
+    max-height: 74vh;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 20px 50px rgba(0,0,0,.45);
+  }
+  .lb-caption {
+    margin-top: 14px;
+    max-width: 820px;
+    text-align: center;
+    color: #f8fafc;
+  }
+  .lb-caption h3 { font-size: 16px; margin-bottom: 4px; }
+  .lb-caption p { font-size: 13.5px; color: #cbd5e1; }
+  .lb-caption a { color: #93c5fd; font-size: 12px; text-decoration: none; }
+  .lb-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .lb-btn:hover { background: rgba(255,255,255,.26); }
+  .lb-prev { left: 20px; }
+  .lb-next { right: 20px; }
+  .lb-close {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #fff;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="hero-kicker">跨端全流程产品设计参考 · 2026-12-16</span>
+      <h1>AI 绘画与儿童绘本 · 端到端界面流程画廊</h1>
+      <p>跳出大屏限制，按「入口引导 → 低门槛输入 → 生成与微调 → 成品出口与留存」完整拆解 App / Web 端 4 套成熟产品范式，全部截图经人工逐张核验。</p>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>4 类</strong>全流程设计范式</div>
+        <div class="stat-chip"><strong>7 组</strong>标杆产品实拍</div>
+        <div class="stat-chip"><strong>29 张</strong>高清分步界面</div>
+        <div class="stat-chip"><strong>点击任意截图</strong>可缩放与键盘翻页</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="filter-bar">
+    <div class="filter-inner">
+      <button class="filter-btn active" onclick="filterArch('ALL', this)">全部（7 组 / 29 屏）</button>
+      <button class="filter-btn" onclick="filterArch('A', this)">范式 A · 零Prompt积木（Apple / Oscar）</button>
+      <button class="filter-btn" onclick="filterArch('B', this)">范式 B · 涂鸦分步向导（Meta / 涂鸦魔盒）</button>
+      <button class="filter-btn" onclick="filterArch('C', this)">范式 C · 国内儿童绘本闭环（3 款）</button>
+      <button class="filter-btn" onclick="filterArch('D', this)">范式 D · 多页工作台（ReadKidz）</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    
+    <section class="product-section" data-archetype="A" id="sec-apple">
+      <div class="sec-header">
+        <div class="sec-title-row">
+          <span class="arch-pill" style="color:#2563eb;background:#eff6ff">范式 A · 零 Prompt 积木拼接</span>
+          <h2>Apple Image Playground</h2>
+          <span class="meta-pill">iOS / macOS 系统 App</span>
+          <span class="meta-pill">大众零基础（隔壁池塘标杆）</span>
+          <a class="src-link" href="https://www.taughtbyhumans.com/blog/apple-ai-image-playground-review" target="_blank" rel="noopener">原站信源 ↗</a>
+        </div>
+        <div class="flow-strip"><span class="flow-node">引导承诺</span><span class="flow-arrow">→</span><span class="flow-node">胶囊拼装 + 选人像/画风</span><span class="flow-arrow">→</span><span class="flow-node">左右滑挑多候选栈</span><span class="flow-arrow">→</span><span class="flow-node">增删元素即时重算</span></div>
+        <div class="highlight-box">
+          <strong>核心设计亮点：</strong>把「写提示词」彻底变成「拼乐高气泡」：增删单个概念胶囊即可实时出新图，同条件多张候选图直接内联在主画布左右滑动切换。
+        </div>
+      </div>
+      <div class="steps-grid landscape-grid">
+        
+        <article class="step-card" onclick="openLightbox(0)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/01-Apple-ImagePlayground/01-引导页三核心承诺.png" alt="Apple Image Playground Step 1 · 入口引导" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#2563eb;background:#eff6ff">Step 1 · 入口引导</span>
+              <span class="step-dim">1163×1375</span>
+            </div>
+            <p class="step-desc">用 3 句极简说明建立预期：用现成建议拼图、选身边人像、自由换风格组合。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(1)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/01-Apple-ImagePlayground/02-底部概念气泡与画风切换台.png" alt="Apple Image Playground Step 2 · 胶囊拼装输入" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#2563eb;background:#eff6ff">Step 2 · 胶囊拼装输入</span>
+              <span class="step-dim">1784×1489</span>
+            </div>
+            <p class="step-desc">主画布居中，底部横向滚动物品/主题/场景气泡，右下角独立切人像与画风（动画/插画/素描）。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(2)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/01-Apple-ImagePlayground/03-同条件多候选版本滑动栈.png" alt="Apple Image Playground Step 3 · 滑动挑多候选" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#2563eb;background:#eff6ff">Step 3 · 滑动挑多候选</span>
+              <span class="step-dim">887×831</span>
+            </div>
+            <p class="step-desc">同组气泡自动生成多张候选图，左右滑动即切换（底部圆点指示），无需退出重来。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="product-section" data-archetype="A" id="sec-oscar">
+      <div class="sec-header">
+        <div class="sec-title-row">
+          <span class="arch-pill" style="color:#2563eb;background:#eff6ff">范式 A · 零 Prompt 积木拼接</span>
+          <h2>Oscar Stories</h2>
+          <span class="meta-pill">iOS / Android App</span>
+          <span class="meta-pill">家长 + 3-10 岁儿童（睡前共创）</span>
+          <a class="src-link" href="https://apps.apple.com/us/app/oscar-stories-for-children/id1663618939" target="_blank" rel="noopener">原站信源 ↗</a>
+        </div>
+        <div class="flow-strip"><span class="flow-node">选主角与家人配角</span><span class="flow-arrow">→</span><span class="flow-node">大圆图选物种</span><span class="flow-arrow">→</span><span class="flow-node">大圆图选职业</span><span class="flow-arrow">→</span><span class="flow-node">大圆图选童话客串</span><span class="flow-arrow">→</span><span class="flow-node">生成有声绘本</span></div>
+        <div class="highlight-box">
+          <strong>核心设计亮点：</strong>全程零打字、一屏只做 1 个 6 选 1 视觉单选，把故事设定拆成低龄孩子也能独立点完的「捏人游戏」。
+        </div>
+      </div>
+      <div class="steps-grid portrait-grid">
+        
+        <article class="step-card" onclick="openLightbox(3)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/02-OscarStories-睡前绘本/01-选主角与家人配角.png" alt="Oscar Stories Step 1 · 建档选主角" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#2563eb;background:#eff6ff">Step 1 · 建档选主角</span>
+              <span class="step-dim">900×1600</span>
+            </div>
+            <p class="step-desc">先让孩子或家人成为故事主角，支持 `+` 添加身边朋友与宠物，代入感极强。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(4)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/02-OscarStories-睡前绘本/02-大圆图选角色物种.png" alt="Oscar Stories Step 2 · 选角色形象" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#2563eb;background:#eff6ff">Step 2 · 选角色形象</span>
+              <span class="step-dim">900×1600</span>
+            </div>
+            <p class="step-desc">每屏 6 张高对比大圆图单选（狐狸/恐龙/精灵等），低龄儿童无需识字即可点选。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(5)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/02-OscarStories-睡前绘本/03-大圆图选职业身份.png" alt="Oscar Stories Step 3 · 选职业设定" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#2563eb;background:#eff6ff">Step 3 · 选职业设定</span>
+              <span class="step-dim">900×1600</span>
+            </div>
+            <p class="step-desc">沿用统一的大圆图卡片选职业冒险身份（宇航员/侦探/公主），保持极低摩擦。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(6)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/02-OscarStories-睡前绘本/04-选经典童话串场角色.png" alt="Oscar Stories Step 4 · 选经典客串" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#2563eb;background:#eff6ff">Step 4 · 选经典客串</span>
+              <span class="step-dim">900×1600</span>
+            </div>
+            <p class="step-desc">引入灰姑娘/小红帽等熟悉 IP 客串消除空白焦虑，随后直接生成多页有声绘本。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="product-section" data-archetype="B" id="sec-meta">
+      <div class="sec-header">
+        <div class="sec-title-row">
+          <span class="arch-pill" style="color:#059669;background:#ecfdf5">范式 B · 分步向导与涂鸦变画</span>
+          <h2>Meta Animated Drawings</h2>
+          <span class="meta-pill">Web 端（桌面 / 平板浏览器）</span>
+          <span class="meta-pill">儿童手绘转化 / 家长与教师</span>
+          <a class="src-link" href="https://taziku.co.jp/blog/animated-drawings" target="_blank" rel="noopener">原站信源 ↗</a>
+        </div>
+        <div class="flow-strip"><span class="flow-node">上传手绘</span><span class="flow-arrow">→</span><span class="flow-node">AI 自动框选</span><span class="flow-arrow">→</span><span class="flow-node">笔刷修抠图</span><span class="flow-arrow">→</span><span class="flow-node">拖拽调骨骼</span><span class="flow-arrow">→</span><span class="flow-node">分类动作库预览</span></div>
+        <div class="highlight-box">
+          <strong>核心设计亮点：</strong>教科书级「1 屏 1 决策 + 左侧图文 Checklist + AI 先给 90 分默认底稿」向导，复杂视觉分割与骨骼绑定零门槛化。
+        </div>
+      </div>
+      <div class="steps-grid landscape-grid">
+        
+        <article class="step-card" onclick="openLightbox(7)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/03-Meta-AnimatedDrawings/01-上传涂鸦与清晰Checklist.png" alt="Meta Animated Drawings Step 1/4 · 上传手绘" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#059669;background:#ecfdf5">Step 1/4 · 上传手绘</span>
+              <span class="step-dim">1024×649</span>
+            </div>
+            <p class="step-desc">左侧写明 3 条白纸拍摄要求并提供预设样例，右侧即时预览，前置过滤烂图。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(8)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/03-Meta-AnimatedDrawings/02-AI自动框选主体与微调.png" alt="Meta Animated Drawings Step 2/4 · 框选角色" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#059669;background:#ecfdf5">Step 2/4 · 框选角色</span>
+              <span class="step-dim">1024×634</span>
+            </div>
+            <p class="step-desc">AI 先自动套上裁剪框，用户只需核对或拖四角微调；左下方附图解正确示例。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(9)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/03-Meta-AnimatedDrawings/03-自动抠图与笔刷容错.png" alt="Meta Animated Drawings Step 3/4 · 抠图修边" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#059669;background:#ecfdf5">Step 3/4 · 抠图修边</span>
+              <span class="step-dim">1024×647</span>
+            </div>
+            <p class="step-desc">AI 先高亮分离前景，只给画笔/橡皮擦/4档粗细 + 一键 Reset mask 容错按钮。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(10)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/03-Meta-AnimatedDrawings/04-骨骼关节点拖拽修正.png" alt="Meta Animated Drawings Step 4/4 · 关节校准" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#059669;background:#ecfdf5">Step 4/4 · 关节校准</span>
+              <span class="step-dim">1024×644</span>
+            </div>
+            <p class="step-desc">AI 自动贴好头手脚关节点，用户按左侧示意图拖拽修正，不需懂骨骼绑定。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(11)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/03-Meta-AnimatedDrawings/05-分类动作库预览与分享.png" alt="Meta Animated Drawings Step 5 · 动作与闭环" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#059669;background:#ecfdf5">Step 5 · 动作与闭环</span>
+              <span class="step-dim">1024×647</span>
+            </div>
+            <p class="step-desc">按 DANCE/FUNNY/JUMPING/WALKING 预览动作，底部支持 + Drawing / Share / Fix 回改。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="product-section" data-archetype="B" id="sec-tuyamohe">
+      <div class="sec-header">
+        <div class="sec-title-row">
+          <span class="arch-pill" style="color:#059669;background:#ecfdf5">范式 B · 分步向导与涂鸦变画</span>
+          <h2>AI 涂鸦魔盒</h2>
+          <span class="meta-pill">iOS App（国内儿童绘画）</span>
+          <span class="meta-pill">学龄前至低年级儿童</span>
+          <a class="src-link" href="https://apps.apple.com/cn/app/id6746176679" target="_blank" rel="noopener">原站信源 ↗</a>
+        </div>
+        <div class="flow-strip"><span class="flow-node">极简画板涂鸦</span><span class="flow-arrow">→</span><span class="flow-node">半屏 AI 魔法抽屉选风格</span><span class="flow-arrow">→</span><span class="flow-node">成品页+原涂鸦角标对比</span></div>
+        <div class="highlight-box">
+          <strong>核心设计亮点：</strong>成品页右上角悬浮「孩子原手绘线稿小窗」，强效保留「这是我画出来的」成就归属感（IKEA 效应），避免孩子觉得只是机器画的。
+        </div>
+      </div>
+      <div class="steps-grid portrait-grid-3">
+        
+        <article class="step-card" onclick="openLightbox(12)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/04-AI涂鸦魔盒-涂鸦变画/01-低龄极简画板与选色.png" alt="AI 涂鸦魔盒 Step 1 · 随手涂鸦" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#059669;background:#ecfdf5">Step 1 · 随手涂鸦</span>
+              <span class="step-dim">900×1955</span>
+            </div>
+            <p class="step-desc">去掉图层/滤镜等成人功能，只留画笔粗细滑条、大圆点选色与撤销/清空。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(13)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/04-AI涂鸦魔盒-涂鸦变画/02-半屏AI魔法参数抽屉.png" alt="AI 涂鸦魔盒 Step 2 · 选风格与创意度" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#059669;background:#ecfdf5">Step 2 · 选风格与创意度</span>
+              <span class="step-dim">900×1955</span>
+            </div>
+            <p class="step-desc">在画布上呼出半屏面板：1 根创意程度滑条 + 风格图卡（宫崎骏/3D/水彩），不跳离画板。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(14)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/04-AI涂鸦魔盒-涂鸦变画/03-成品展示与原涂鸦小窗对照.png" alt="AI 涂鸦魔盒 Step 3 · 原画小窗对照" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#059669;background:#ecfdf5">Step 3 · 原画小窗对照</span>
+              <span class="step-dim">900×1955</span>
+            </div>
+            <p class="step-desc">全屏展示 AI 精修成品，右上角叠加孩子原始涂鸦小窗形成强烈惊喜对比。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="product-section" data-archetype="C" id="sec-tongyan">
+      <div class="sec-header">
+        <div class="sec-title-row">
+          <span class="arch-pill" style="color:#d97706;background:#fffbeb">范式 C · 国内儿童 AI 绘本闭环</span>
+          <h2>童言星球</h2>
+          <span class="meta-pill">iOS App（国内儿童 AI 绘本）</span>
+          <span class="meta-pill">4-10 岁儿童及家长</span>
+          <a class="src-link" href="https://apps.apple.com/cn/app/id6737849997" target="_blank" rel="noopener">原站信源 ↗</a>
+        </div>
+        <div class="flow-strip"><span class="flow-node">孩子专属首页</span><span class="flow-arrow">→</span><span class="flow-node">灵感+语音/文字+选画风</span><span class="flow-arrow">→</span><span class="flow-node">有声图文伴读</span><span class="flow-arrow">→</span><span class="flow-node">星球成长月历留存</span></div>
+        <div class="highlight-box">
+          <strong>核心设计亮点：</strong>完整跑通「语音零打字输入 → 睡前有声伴读 → 孩子空间成长月历」的留存闭环，把创作频次转译成家长看得懂的能力标签。
+        </div>
+      </div>
+      <div class="steps-grid portrait-grid">
+        
+        <article class="step-card" onclick="openLightbox(15)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/05-童言星球-语音与成长留存/01-孩子专属首页与书架.png" alt="童言星球 Step 1 · 个性化首页" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#d97706;background:#fffbeb">Step 1 · 个性化首页</span>
+              <span class="step-dim">900×1955</span>
+            </div>
+            <p class="step-desc">顶部直呼孩子昵称并展示已创作统计（故事数/点赞/成长点），强化个人资产感。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(16)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/05-童言星球-语音与成长留存/02-语音文字双模创作页.png" alt="童言星球 Step 2 · 语音+灵感+画风" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#d97706;background:#fffbeb">Step 2 · 语音+灵感+画风</span>
+              <span class="step-dim">900×1955</span>
+            </div>
+            <p class="step-desc">提供场景灵感胶囊、文字/语音双 Tab 切换，以及 4 种带示例图的插画画风卡片。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(17)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/05-童言星球-语音与成长留存/03-有声伴读播放界面.png" alt="童言星球 Step 3 · 有声图文共读" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#d97706;background:#fffbeb">Step 3 · 有声图文共读</span>
+              <span class="step-dim">900×1955</span>
+            </div>
+            <p class="step-desc">大图插画 + 分段文字 + 底部倍速/循环音频播放器，直接承接睡前听故事场景。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(18)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/05-童言星球-语音与成长留存/04-孩子空间与星球成长日记.png" alt="童言星球 Step 4 · 成长月历留存" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#d97706;background:#fffbeb">Step 4 · 成长月历留存</span>
+              <span class="step-dim">900×1955</span>
+            </div>
+            <p class="step-desc">用月历打卡记录创作频次，并归类到语言表达/想象力等发展领域，给家长看价值。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="product-section" data-archetype="C" id="sec-cn_huiben_duo">
+      <div class="sec-header">
+        <div class="sec-title-row">
+          <span class="arch-pill" style="color:#d97706;background:#fffbeb">范式 C · 国内儿童 AI 绘本闭环</span>
+          <h2>AI 童趣绘梦 &amp; 念念故事（双钩子对照）</h2>
+          <span class="meta-pill">iOS App（国内特色闭环）</span>
+          <span class="meta-pill">家长主导的教育 / 情感定制</span>
+          <a class="src-link" href="https://apps.apple.com/cn/app/id6759899537" target="_blank" rel="noopener">原站信源 ↗</a>
+        </div>
+        <div class="flow-strip"><span class="flow-node">教育向：学习目标栏 + 学科广场</span><span class="flow-arrow">→</span><span class="flow-node">情感向：生活照入画 + 家人声音克隆</span></div>
+        <div class="highlight-box">
+          <strong>核心设计亮点：</strong>分别展示两种极强的差异化买单钩子：一是显式嵌入「学习目标」与学科广场；二是用「真实生活照 + 妈妈音色克隆」建立高迁移成本。
+        </div>
+      </div>
+      <div class="steps-grid portrait-grid">
+        
+        <article class="step-card" onclick="openLightbox(19)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/06-童趣绘梦与念念故事-特色闭环/01-童趣绘梦-内嵌学习目标表单.png" alt="AI 童趣绘梦 &amp; 念念故事（双钩子对照） 教育钩子 ① · 学习目标栏" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#d97706;background:#fffbeb">教育钩子 ① · 学习目标栏</span>
+              <span class="step-dim">900×1948</span>
+            </div>
+            <p class="step-desc">AI 童趣绘梦在创作表单中单列「学习目标（选填，如学会分享、认识数字）」，直击家长诉求。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(20)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/06-童趣绘梦与念念故事-特色闭环/02-童趣绘梦-学科分类绘本广场.png" alt="AI 童趣绘梦 &amp; 念念故事（双钩子对照） 教育钩子 ② · 学科广场" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#d97706;background:#fffbeb">教育钩子 ② · 学科广场</span>
+              <span class="step-dim">900×1948</span>
+            </div>
+            <p class="step-desc">按「睡前故事 / 学数学 / 学英语 / 科学」组织广场，降低新用户冷启动成本。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(21)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/06-童趣绘梦与念念故事-特色闭环/03-念念故事-生活照写入成长绘本.png" alt="AI 童趣绘梦 &amp; 念念故事（双钩子对照） 情感钩子 ① · 生活照入画" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#d97706;background:#fffbeb">情感钩子 ① · 生活照入画</span>
+              <span class="step-dim">900×1947</span>
+            </div>
+            <p class="step-desc">念念故事支持上传孩子生日/旅行生活照，把真实成长瞬间写成专属绘本，复访动机强。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(22)">
+          <div class="img-frame portrait-frame">
+            <img src="流程截图/06-童趣绘梦与念念故事-特色闭环/04-念念故事-家人声音克隆伴读.png" alt="AI 童趣绘梦 &amp; 念念故事（双钩子对照） 情感钩子 ② · 声音克隆" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#d97706;background:#fffbeb">情感钩子 ② · 声音克隆</span>
+              <span class="step-dim">900×1947</span>
+            </div>
+            <p class="step-desc">录制家人声音后自动用「妈妈/爸爸音色」朗读每本新书，形成极高情感留存壁垒。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="product-section" data-archetype="D" id="sec-readkidz">
+      <div class="sec-header">
+        <div class="sec-title-row">
+          <span class="arch-pill" style="color:#7c3aed;background:#f5f3ff">范式 D · 多页分镜工作台与实体出口</span>
+          <h2>ReadKidz</h2>
+          <span class="meta-pill">Web 端多页绘本工作室</span>
+          <span class="meta-pill">家长 / 教师 / 绘本创作者</span>
+          <a class="src-link" href="https://www.readkidz.com/blog/how-to-create-a-childrens-storybook-using-ai" target="_blank" rel="noopener">原站信源 ↗</a>
+        </div>
+        <div class="flow-strip"><span class="flow-node">灵感+年龄画幅</span><span class="flow-arrow">→</span><span class="flow-node">审文本大纲</span><span class="flow-arrow">→</span><span class="flow-node">选画风</span><span class="flow-arrow">→</span><span class="flow-node">锁全局角色资产</span><span class="flow-arrow">→</span><span class="flow-node">单页分镜精修</span><span class="flow-arrow">→</span><span class="flow-node">共读/PDF/印实体书</span></div>
+        <div class="highlight-box">
+          <strong>核心设计亮点：</strong>目前最完整的多页 AI 绘本端到端工作流：通过「先审文字 → 再锁角色三视图 → 最后单页独立重绘」彻底解决跨页角色变脸与盲抽废稿。
+        </div>
+      </div>
+      <div class="steps-grid landscape-grid">
+        
+        <article class="step-card" onclick="openLightbox(23)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/07-ReadKidz-多页分镜工作台/01-灵感输入与年龄画幅设定.png" alt="ReadKidz Step 1 · 设定与书架" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#7c3aed;background:#f5f3ff">Step 1 · 设定与书架</span>
+              <span class="step-dim">1586×892</span>
+            </div>
+            <p class="step-desc">顶栏切换绘本/漫画/动画，输入框下设体裁、目标阅读年龄与画幅，下方直连个人书架。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(24)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/07-ReadKidz-多页分镜工作台/02-文本大纲审校与对话改稿.png" alt="ReadKidz Step 2 · 先审文本大纲" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#7c3aed;background:#f5f3ff">Step 2 · 先审文本大纲</span>
+              <span class="step-dim">1188×670</span>
+            </div>
+            <p class="step-desc">出图前先出完整分句文字，底部配自然语言微调栏，改词不消耗生图算力。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(25)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/07-ReadKidz-多页分镜工作台/03-视觉画风预览与定调.png" alt="ReadKidz Step 3 · 视觉风格锁定" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#7c3aed;background:#f5f3ff">Step 3 · 视觉风格锁定</span>
+              <span class="step-dim">1598×900</span>
+            </div>
+            <p class="step-desc">10+ 儿童绘本风格（彩铅/水彩/剪纸等）以同题材多场景拼图预览，所见即所得。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(26)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/07-ReadKidz-多页分镜工作台/04-全局资产库锁定角色一致性.png" alt="ReadKidz Step 4 · 角色资产定妆" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#7c3aed;background:#f5f3ff">Step 4 · 角色资产定妆</span>
+              <span class="step-dim">1546×870</span>
+            </div>
+            <p class="step-desc">批量出页前先生成 Global Assets（主角多角度/服装/道具），锁定跨页一致性。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(27)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/07-ReadKidz-多页分镜工作台/05-单页分镜编辑器局部重绘.png" alt="ReadKidz Step 5 · 单页独立精修" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#7c3aed;background:#f5f3ff">Step 5 · 单页独立精修</span>
+              <span class="step-dim">1662×936</span>
+            </div>
+            <p class="step-desc">三栏工作台：左侧页序缩略图、中间画布排版、右侧单页改字/重绘，不牵连整本书。</p>
+          </div>
+        </article>
+        <article class="step-card" onclick="openLightbox(28)">
+          <div class="img-frame landscape-frame">
+            <img src="流程截图/07-ReadKidz-多页分镜工作台/06-翻书共读与实体书PDF出口.png" alt="ReadKidz Step 6 · 共读与实体出口" loading="lazy" />
+            <span class="zoom-hint">点击放大</span>
+          </div>
+          <div class="step-body">
+            <div class="step-head">
+              <span class="step-badge" style="color:#7c3aed;background:#f5f3ff">Step 6 · 共读与实体出口</span>
+              <span class="step-dim">1504×848</span>
+            </div>
+            <p class="step-desc">成品支持仿真翻书共读（含睡前暗色模式）、导出 PDF，以及付费印制实体精装纪念书。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="lb-backdrop" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <button class="lb-close" onclick="closeLightbox()" aria-label="关闭">✕</button>
+    <button class="lb-btn lb-prev" onclick="stepLightbox(-1)" aria-label="上一张">‹</button>
+    <div class="lb-stage">
+      <img id="lb-img" src="" alt="" />
+    </div>
+    <button class="lb-btn lb-next" onclick="stepLightbox(1)" aria-label="下一张">›</button>
+    <div class="lb-caption">
+      <h3 id="lb-title"></h3>
+      <p id="lb-desc"></p>
+      <p style="margin-top:6px"><a id="lb-src" href="#" target="_blank" rel="noopener"></a></p>
+    </div>
+  </div>
+
+<script>
+  const IMAGES = [{"src": "流程截图/01-Apple-ImagePlayground/01-引导页三核心承诺.png", "product": "Apple Image Playground", "step": "Step 1 · 入口引导", "desc": "用 3 句极简说明建立预期：用现成建议拼图、选身边人像、自由换风格组合。", "size": "1163×1375", "source_label": "Taught by Humans 实测评测", "source_url": "https://www.taughtbyhumans.com/blog/apple-ai-image-playground-review"}, {"src": "流程截图/01-Apple-ImagePlayground/02-底部概念气泡与画风切换台.png", "product": "Apple Image Playground", "step": "Step 2 · 胶囊拼装输入", "desc": "主画布居中，底部横向滚动物品/主题/场景气泡，右下角独立切人像与画风（动画/插画/素描）。", "size": "1784×1489", "source_label": "Taught by Humans 实测评测", "source_url": "https://www.taughtbyhumans.com/blog/apple-ai-image-playground-review"}, {"src": "流程截图/01-Apple-ImagePlayground/03-同条件多候选版本滑动栈.png", "product": "Apple Image Playground", "step": "Step 3 · 滑动挑多候选", "desc": "同组气泡自动生成多张候选图，左右滑动即切换（底部圆点指示），无需退出重来。", "size": "887×831", "source_label": "Taught by Humans 实测评测", "source_url": "https://www.taughtbyhumans.com/blog/apple-ai-image-playground-review"}, {"src": "流程截图/02-OscarStories-睡前绘本/01-选主角与家人配角.png", "product": "Oscar Stories", "step": "Step 1 · 建档选主角", "desc": "先让孩子或家人成为故事主角，支持 `+` 添加身边朋友与宠物，代入感极强。", "size": "900×1600", "source_label": "Apple App Store (Oscar Stories)", "source_url": "https://apps.apple.com/us/app/oscar-stories-for-children/id1663618939"}, {"src": "流程截图/02-OscarStories-睡前绘本/02-大圆图选角色物种.png", "product": "Oscar Stories", "step": "Step 2 · 选角色形象", "desc": "每屏 6 张高对比大圆图单选（狐狸/恐龙/精灵等），低龄儿童无需识字即可点选。", "size": "900×1600", "source_label": "Apple App Store (Oscar Stories)", "source_url": "https://apps.apple.com/us/app/oscar-stories-for-children/id1663618939"}, {"src": "流程截图/02-OscarStories-睡前绘本/03-大圆图选职业身份.png", "product": "Oscar Stories", "step": "Step 3 · 选职业设定", "desc": "沿用统一的大圆图卡片选职业冒险身份（宇航员/侦探/公主），保持极低摩擦。", "size": "900×1600", "source_label": "Apple App Store (Oscar Stories)", "source_url": "https://apps.apple.com/us/app/oscar-stories-for-children/id1663618939"}, {"src": "流程截图/02-OscarStories-睡前绘本/04-选经典童话串场角色.png", "product": "Oscar Stories", "step": "Step 4 · 选经典客串", "desc": "引入灰姑娘/小红帽等熟悉 IP 客串消除空白焦虑，随后直接生成多页有声绘本。", "size": "900×1600", "source_label": "Apple App Store (Oscar Stories)", "source_url": "https://apps.apple.com/us/app/oscar-stories-for-children/id1663618939"}, {"src": "流程截图/03-Meta-AnimatedDrawings/01-上传涂鸦与清晰Checklist.png", "product": "Meta Animated Drawings", "step": "Step 1/4 · 上传手绘", "desc": "左侧写明 3 条白纸拍摄要求并提供预设样例，右侧即时预览，前置过滤烂图。", "size": "1024×649", "source_label": "Taziku 实测全流程图解", "source_url": "https://taziku.co.jp/blog/animated-drawings"}, {"src": "流程截图/03-Meta-AnimatedDrawings/02-AI自动框选主体与微调.png", "product": "Meta Animated Drawings", "step": "Step 2/4 · 框选角色", "desc": "AI 先自动套上裁剪框，用户只需核对或拖四角微调；左下方附图解正确示例。", "size": "1024×634", "source_label": "Taziku 实测全流程图解", "source_url": "https://taziku.co.jp/blog/animated-drawings"}, {"src": "流程截图/03-Meta-AnimatedDrawings/03-自动抠图与笔刷容错.png", "product": "Meta Animated Drawings", "step": "Step 3/4 · 抠图修边", "desc": "AI 先高亮分离前景，只给画笔/橡皮擦/4档粗细 + 一键 Reset mask 容错按钮。", "size": "1024×647", "source_label": "Taziku 实测全流程图解", "source_url": "https://taziku.co.jp/blog/animated-drawings"}, {"src": "流程截图/03-Meta-AnimatedDrawings/04-骨骼关节点拖拽修正.png", "product": "Meta Animated Drawings", "step": "Step 4/4 · 关节校准", "desc": "AI 自动贴好头手脚关节点，用户按左侧示意图拖拽修正，不需懂骨骼绑定。", "size": "1024×644", "source_label": "Taziku 实测全流程图解", "source_url": "https://taziku.co.jp/blog/animated-drawings"}, {"src": "流程截图/03-Meta-AnimatedDrawings/05-分类动作库预览与分享.png", "product": "Meta Animated Drawings", "step": "Step 5 · 动作与闭环", "desc": "按 DANCE/FUNNY/JUMPING/WALKING 预览动作，底部支持 + Drawing / Share / Fix 回改。", "size": "1024×647", "source_label": "Taziku 实测全流程图解", "source_url": "https://taziku.co.jp/blog/animated-drawings"}, {"src": "流程截图/04-AI涂鸦魔盒-涂鸦变画/01-低龄极简画板与选色.png", "product": "AI 涂鸦魔盒", "step": "Step 1 · 随手涂鸦", "desc": "去掉图层/滤镜等成人功能，只留画笔粗细滑条、大圆点选色与撤销/清空。", "size": "900×1955", "source_label": "Apple App Store (AI涂鸦魔盒)", "source_url": "https://apps.apple.com/cn/app/id6746176679"}, {"src": "流程截图/04-AI涂鸦魔盒-涂鸦变画/02-半屏AI魔法参数抽屉.png", "product": "AI 涂鸦魔盒", "step": "Step 2 · 选风格与创意度", "desc": "在画布上呼出半屏面板：1 根创意程度滑条 + 风格图卡（宫崎骏/3D/水彩），不跳离画板。", "size": "900×1955", "source_label": "Apple App Store (AI涂鸦魔盒)", "source_url": "https://apps.apple.com/cn/app/id6746176679"}, {"src": "流程截图/04-AI涂鸦魔盒-涂鸦变画/03-成品展示与原涂鸦小窗对照.png", "product": "AI 涂鸦魔盒", "step": "Step 3 · 原画小窗对照", "desc": "全屏展示 AI 精修成品，右上角叠加孩子原始涂鸦小窗形成强烈惊喜对比。", "size": "900×1955", "source_label": "Apple App Store (AI涂鸦魔盒)", "source_url": "https://apps.apple.com/cn/app/id6746176679"}, {"src": "流程截图/05-童言星球-语音与成长留存/01-孩子专属首页与书架.png", "product": "童言星球", "step": "Step 1 · 个性化首页", "desc": "顶部直呼孩子昵称并展示已创作统计（故事数/点赞/成长点），强化个人资产感。", "size": "900×1955", "source_label": "Apple App Store (童言星球)", "source_url": "https://apps.apple.com/cn/app/id6737849997"}, {"src": "流程截图/05-童言星球-语音与成长留存/02-语音文字双模创作页.png", "product": "童言星球", "step": "Step 2 · 语音+灵感+画风", "desc": "提供场景灵感胶囊、文字/语音双 Tab 切换，以及 4 种带示例图的插画画风卡片。", "size": "900×1955", "source_label": "Apple App Store (童言星球)", "source_url": "https://apps.apple.com/cn/app/id6737849997"}, {"src": "流程截图/05-童言星球-语音与成长留存/03-有声伴读播放界面.png", "product": "童言星球", "step": "Step 3 · 有声图文共读", "desc": "大图插画 + 分段文字 + 底部倍速/循环音频播放器，直接承接睡前听故事场景。", "size": "900×1955", "source_label": "Apple App Store (童言星球)", "source_url": "https://apps.apple.com/cn/app/id6737849997"}, {"src": "流程截图/05-童言星球-语音与成长留存/04-孩子空间与星球成长日记.png", "product": "童言星球", "step": "Step 4 · 成长月历留存", "desc": "用月历打卡记录创作频次，并归类到语言表达/想象力等发展领域，给家长看价值。", "size": "900×1955", "source_label": "Apple App Store (童言星球)", "source_url": "https://apps.apple.com/cn/app/id6737849997"}, {"src": "流程截图/06-童趣绘梦与念念故事-特色闭环/01-童趣绘梦-内嵌学习目标表单.png", "product": "AI 童趣绘梦 & 念念故事（双钩子对照）", "step": "教育钩子 ① · 学习目标栏", "desc": "AI 童趣绘梦在创作表单中单列「学习目标（选填，如学会分享、认识数字）」，直击家长诉求。", "size": "900×1948", "source_label": "App Store (AI童趣绘梦 / 念念故事)", "source_url": "https://apps.apple.com/cn/app/id6759899537"}, {"src": "流程截图/06-童趣绘梦与念念故事-特色闭环/02-童趣绘梦-学科分类绘本广场.png", "product": "AI 童趣绘梦 & 念念故事（双钩子对照）", "step": "教育钩子 ② · 学科广场", "desc": "按「睡前故事 / 学数学 / 学英语 / 科学」组织广场，降低新用户冷启动成本。", "size": "900×1948", "source_label": "App Store (AI童趣绘梦 / 念念故事)", "source_url": "https://apps.apple.com/cn/app/id6759899537"}, {"src": "流程截图/06-童趣绘梦与念念故事-特色闭环/03-念念故事-生活照写入成长绘本.png", "product": "AI 童趣绘梦 & 念念故事（双钩子对照）", "step": "情感钩子 ① · 生活照入画", "desc": "念念故事支持上传孩子生日/旅行生活照，把真实成长瞬间写成专属绘本，复访动机强。", "size": "900×1947", "source_label": "App Store (AI童趣绘梦 / 念念故事)", "source_url": "https://apps.apple.com/cn/app/id6759899537"}, {"src": "流程截图/06-童趣绘梦与念念故事-特色闭环/04-念念故事-家人声音克隆伴读.png", "product": "AI 童趣绘梦 & 念念故事（双钩子对照）", "step": "情感钩子 ② · 声音克隆", "desc": "录制家人声音后自动用「妈妈/爸爸音色」朗读每本新书，形成极高情感留存壁垒。", "size": "900×1947", "source_label": "App Store (AI童趣绘梦 / 念念故事)", "source_url": "https://apps.apple.com/cn/app/id6759899537"}, {"src": "流程截图/07-ReadKidz-多页分镜工作台/01-灵感输入与年龄画幅设定.png", "product": "ReadKidz", "step": "Step 1 · 设定与书架", "desc": "顶栏切换绘本/漫画/动画，输入框下设体裁、目标阅读年龄与画幅，下方直连个人书架。", "size": "1586×892", "source_label": "ReadKidz 官方全流程指南", "source_url": "https://www.readkidz.com/blog/how-to-create-a-childrens-storybook-using-ai"}, {"src": "流程截图/07-ReadKidz-多页分镜工作台/02-文本大纲审校与对话改稿.png", "product": "ReadKidz", "step": "Step 2 · 先审文本大纲", "desc": "出图前先出完整分句文字，底部配自然语言微调栏，改词不消耗生图算力。", "size": "1188×670", "source_label": "ReadKidz 官方全流程指南", "source_url": "https://www.readkidz.com/blog/how-to-create-a-childrens-storybook-using-ai"}, {"src": "流程截图/07-ReadKidz-多页分镜工作台/03-视觉画风预览与定调.png", "product": "ReadKidz", "step": "Step 3 · 视觉风格锁定", "desc": "10+ 儿童绘本风格（彩铅/水彩/剪纸等）以同题材多场景拼图预览，所见即所得。", "size": "1598×900", "source_label": "ReadKidz 官方全流程指南", "source_url": "https://www.readkidz.com/blog/how-to-create-a-childrens-storybook-using-ai"}, {"src": "流程截图/07-ReadKidz-多页分镜工作台/04-全局资产库锁定角色一致性.png", "product": "ReadKidz", "step": "Step 4 · 角色资产定妆", "desc": "批量出页前先生成 Global Assets（主角多角度/服装/道具），锁定跨页一致性。", "size": "1546×870", "source_label": "ReadKidz 官方全流程指南", "source_url": "https://www.readkidz.com/blog/how-to-create-a-childrens-storybook-using-ai"}, {"src": "流程截图/07-ReadKidz-多页分镜工作台/05-单页分镜编辑器局部重绘.png", "product": "ReadKidz", "step": "Step 5 · 单页独立精修", "desc": "三栏工作台：左侧页序缩略图、中间画布排版、右侧单页改字/重绘，不牵连整本书。", "size": "1662×936", "source_label": "ReadKidz 官方全流程指南", "source_url": "https://www.readkidz.com/blog/how-to-create-a-childrens-storybook-using-ai"}, {"src": "流程截图/07-ReadKidz-多页分镜工作台/06-翻书共读与实体书PDF出口.png", "product": "ReadKidz", "step": "Step 6 · 共读与实体出口", "desc": "成品支持仿真翻书共读（含睡前暗色模式）、导出 PDF，以及付费印制实体精装纪念书。", "size": "1504×848", "source_label": "ReadKidz 官方全流程指南", "source_url": "https://www.readkidz.com/blog/how-to-create-a-childrens-storybook-using-ai"}];
+  let curIdx = 0;
+
+  function filterArch(key, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.product-section').forEach(sec => {
+      const match = (key === 'ALL' || sec.dataset.archetype === key);
+      sec.classList.toggle('hidden', !match);
+    });
+  }
+
+  function openLightbox(idx) {
+    curIdx = idx;
+    renderLightbox();
+    document.getElementById('lightbox').classList.add('open');
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+
+  function stepLightbox(delta) {
+    curIdx = (curIdx + delta + IMAGES.length) % IMAGES.length;
+    renderLightbox();
+  }
+
+  function renderLightbox() {
+    const item = IMAGES[curIdx];
+    document.getElementById('lb-img').src = item.src;
+    document.getElementById('lb-title').textContent = `${item.product} · ${item.step} (${curIdx + 1}/${IMAGES.length})`;
+    document.getElementById('lb-desc').textContent = item.desc;
+    const a = document.getElementById('lb-src');
+    a.href = item.source_url;
+    a.textContent = `分辨率 ${item.size} · 信源：${item.source_label} ↗`;
+  }
+
+  document.addEventListener('keydown', e => {
+    const open = document.getElementById('lightbox').classList.contains('open');
+    if (!open) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
+  });
+</script>
+</body>
+</html>
